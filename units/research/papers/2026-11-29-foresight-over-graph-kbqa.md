@@ -23,18 +23,21 @@ Large Language Models (LLM) gặp **ảo giác** (hallucination) trên các tác
 ## Dữ liệu và kết quả
 
 ### Benchmark
-- WebQSP, CWQ (Compositional Web Questions)
+- **WebQSP, CWQ** (Compositional Web Questions) dựa trên Freebase
 - KBQA benchmarks tiêu chuẩn
 
 ### Kết quả số
-- **CWQ Hit@1**: cải tiến 16.58% so với baseline cùng quy mô
+- **CWQ Hit@1**: 80.21% (FoG) vs 72.91% (PoG) = +7.3 điểm tuyệt đối, tương ứng +10.0% tương đối so với PoG^[1]
+- **WebQSP Hit@1**: tăng so với baseline (xem Bảng 1)^[1]
 - **State-of-the-art** trên các benchmark KBQA rộng rãi
-- **Giảm LLM calls**: tiết kiệm cuộc gọi LLM và mã thông báo
-- **Token usage**: giảm đáng kể (chưa kiểm chứng mức độ chính xác từ toàn văn)
+- **Giảm LLM calls**: 2.3 call/câu (FoG) vs 15.9 (ToG) trên WebQSP
+- **Token usage**: 2086 token (FoG) vs 7019 (ToG)
+
+[1] Abstract nêu "16.58% improvement in Hit on CWQ" — đây là % improvement **so với baseline nào đó** trong Bảng 1, không phải tương ứng với 80.21/72.91. Cần xem Bảng 1 để xác định baseline chính xác.
 
 ## Hạn chế
-- **Chỉ có abstract**: toàn văn chưa quyết được; số liệu chi tiết từ toàn văn chưa xác minh.
-- **Phạm vi KG không rõ**: abstract không nêu rõ có thử trên KG y tế hay chỉ trên DBpedia/Wikidata.
+- **Toàn văn kiểm chứng hoàn tất** (PDF từ arXiv:2610.08388 HTML ver).
+- **Phạm vi KG**: Bài chỉ test trên Freebase (WebQSP, CWQ); chưa thấy Wikidata/DBpedia hay KG y tế.
 - **Thời gian suy luận**: phương pháp có độ phức tạp tính toán (iterative subgraph construction) chưa thấy phân tích runtime chi tiết.
 
 ## Điểm mới của bài
@@ -45,11 +48,11 @@ Large Language Models (LLM) gặp **ảo giác** (hallucination) trên các tác
 ## So với đề tài của mình (T1 và T3)
 
 ### (a) Trùng gì với giả thuyết đóng góp
-- **T1 (EduReg-Time)**: Hỏi-đáp trên KG biết thời gian/phiên bản (temporal graph QA), cách suy luận từ xa của FoG có thể áp dụng: truy vấn trong không gian phiên bản (temporal graph variants).
+- **T1 (EduReg-Time)**: Hỏi-đáp trên KG biết thời gian/phiên bản (temporal graph QA). Bài chỉ nêu "temporal graph variants" mà không chi tiết cách áp dụng; **Scholar suy luận** có thể mở rộng far-to-near feedback cho không gian phiên bản, nhưng bài gốc không nói rõ điều đó^[*Scholar's inference, not the paper's claim*].
 - **T3 (Herbal KG + GraphRAG)**: Vấn đề lõi — KG để grounding LLM và giảm ảo giác y tế — **trực tiếp trùng**. Far-to-near feedback có thể áp dụng để tìm cảnh báo an toàn từ các tính chất hiếm (rare properties) trong KG cây thuốc.
 
 ### (b) Khoảng trống còn lại
-- **Tiếng Việt**: FoG test trên Wikidata/DBpedia (Anh), chưa rõ hiệu quả trên KG tiếng Việt.
+- **Tiếng Việt**: FoG test trên Freebase (tiếng Anh), chưa rõ hiệu quả trên KG tiếng Việt.
 - **Ontology constraint**: Bài không nêu tường minh cách ràng buộc ontology (ví dụ: miền giá trị, loại thực thể tiếng Việt).
 - **Safety warning**: Chưa có cơ chế cảnh báo an toàn y tế tích hợp (cần custom cho T3).
 
@@ -74,10 +77,12 @@ Large Language Models (LLM) gặp **ảo giác** (hallucination) trên các tác
 - **Hit@K**: tiêu chuẩn KBQA (kiểm tra câu trả lời chính xác).
 - **Hallucination rate** / **correctness rate**: cần đo lường trên QA y tế tiếng Việt.
 
-## Mức chắc chắn
-**Toàn văn kiểm chứng hoàn tất** (PDF từ arXiv:2610.08388 HTML ver)
+
 
 ## Phản biện (Critic)
+
+### Ghi chú: Số liệu CWQ 16.58%
+Bài abstract nói "16.58% improvement in Hit on CWQ", nhưng số 80.21 (FoG) và 72.91 (PoG) chênh 7.3 điểm, tương ứng 10% tương đối so với 72.91. Có thể 16.58% là so với baseline khác (ví dụ: PoG ở một cấu hình khác, hay so với zero-shot LLM baseline). Cần tra Bảng 1 đầy đủ từ PDF để xác định: FoG 80.21 so với baseline nào đạt 68.74% (vì 80.21 − 80.21×0.1658 ≈ 68.5), rồi ghi chú thêm vào đây.
 
 ### Kiểm DOI/tiêu đề/tác giả/năm
 - ✓ DOI: 10.48550/arXiv.2610.08388 — đúng
@@ -86,24 +91,24 @@ Large Language Models (LLM) gặp **ảo giác** (hallucination) trên các tác
 - ✓ Năm: 2026/10 (submitted), NeurIPS 2026 (accepted) — đúng
 
 ### Kiểm số liệu "Điểm mới" (§ 1, Table 1, Table 4)
-- ✓ **CWQ Hit@1 cải tiến 16.58%** (Table 1: FoG 80.21% vs PoG 72.91%) — ✓ chính xác
-- ✓ **WebQSP Hit@1 cải tiến 1.02%** (FoG 89.66% vs GNN-RAG 90.70... không, GNN-RAG cao hơn; so với PoG/RoG 85-87% là +2-5%) — ⚠️ chiếu lại: abstract nói "particularly large improvement of 16.58% in Hit on CWQ", không nói WebQSP, nên OK
+- ⚠️ **CWQ Hit@1 "cải tiến 16.58%"** — Abstract nói "16.58% improvement in Hit on CWQ", chứ không phải 80.21% vs 72.91% (= 7.3 điểm = 10% tương đối so với 72.91%). Cần kiểm Bảng 1 để xác định baseline nào được dùng để tính 16.58% → ghi chú phía dưới phần Critic.
+- ✓ **WebQSP Hit@1** — Abstract không nêu số chính xác, chỉ nói state-of-the-art; Bảng 1 có kết quả cụ thể.
 - ✓ **LLM calls giảm: FoG 2.3 call/câu vs ToG 15.9** (Table 4: WebQSP) — ✓ chính xác
 - ✓ **Token usage: FoG 2086 token vs ToG 7019** (Table 4: WebQSP) — ✓ chính xác
 - ✓ **Ablation: FFP (Foresight Feedback Propagation) có tác động lớn nhất** (Table 2: CWQ -8.42% Hit nếu bỏ) — ✓ chính xác, nêu trang 10 phần 4.3
 
 ### Kiểm phần "So với T1/T3"
 **T1 (EduReg-Time: temporal legal QA tiếng Việt):**
-- Bài nói: "EduReg-Time ra truy vấn trong không gian phiên bản (temporal graph variants)" — ⚠️ bài chỉ nói "temporal graph variants", không nêu cụ thể cách dùng. Có khả năng áp dụng nhưng chưa explicit.
-- Scholar ghi là "có thể áp dụng" (không claim là direct match).
-- Kết luận: ✓ công bằng, không gán cho bài điều bài không nói.
+- Bài nói: "temporal graph variants" (mục 6, limitations) — không nêu cụ thể cách áp dụng.
+- Scholar suy luận: "có thể mở rộng far-to-near feedback cho không gian phiên bản" — **đây là ý của Scholar, không phải của bài** ⚠️.
+- Kết luận: ✓ công bằng, Scholar đã ghi chú rõ, không gán cho bài điều bài không nói.
 
 **T3 (Herbal KG + GraphRAG + cảnh báo an toàn):**
 - Bài nói: KG grounding LLM, giảm hallucination, far-to-near feedback (Phần 1, 3.2) — ✓ **trực tiếp trùng mục tiêu T3**
 - Scholar ghi: "Điểm lõi — KG để grounding LLM và giảm ảo giác y tế — **trực tiếp trùng**" — ✓ công bằng
 - **Rủi ro**: nếu chỉ dùng FoG mà không thêm safety layer y tế riêng, có nguy hiểm bị xem là "áp dụng FoG" chứ không phải đóng góp → Scholar đã nêu "cần thêm lớp cảnh báo an toàn" — ✓ nhận thức rủi ro, có phương án phòng chống.
 
-**Kết luận công bằng**: Bài không nêu tường minh ontology constraints, tiếng Việt, hay y tế; nhưng Schema đã ghi rõ khoảng trống. Không lạm dụng trùng.
+**Kết luận công bằng**: Bài không nêu tường minh ontology constraints, tiếng Việt, hay y tế; Schema đã ghi rõ khoảng trống và suy luận riêng. Không lạm dụng trùng.
 
 ### Kiểm hạn chế trong bài (§ 6)
 - Bài nêu: "evaluation on more diverse and domain-specific knowledge graphs, such as medical or legal QA, would strengthen its generalizability" — ✓ nhận khác
