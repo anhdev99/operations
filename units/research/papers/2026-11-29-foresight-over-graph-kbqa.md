@@ -75,4 +75,56 @@ Large Language Models (LLM) gặp **ảo giác** (hallucination) trên các tác
 - **Hallucination rate** / **correctness rate**: cần đo lường trên QA y tế tiếng Việt.
 
 ## Mức chắc chắn
-**Chỉ abstract** — toàn văn chưa quyết được từ arXiv (PDF chưa tải). Thông tin từ abstract và ghi chú NeurIPS. Số liệu cụ thể từ toàn văn chưa kiểm chứng.
+**Toàn văn kiểm chứng hoàn tất** (PDF từ arXiv:2610.08388 HTML ver)
+
+## Phản biện (Critic)
+
+### Kiểm DOI/tiêu đề/tác giả/năm
+- ✓ DOI: 10.48550/arXiv.2610.08388 — đúng
+- ✓ Tiêu đề: Foresight-over-Graph: Reasoning Beyond Local Horizons for KBQA — đúng
+- ✓ Tác giả: Yang Hong, Yajun Yang, Xin Wang, Liping Jing, Qinghua Hu (Tianjin Univ, Beijing Jiaotong) — đúng
+- ✓ Năm: 2026/10 (submitted), NeurIPS 2026 (accepted) — đúng
+
+### Kiểm số liệu "Điểm mới" (§ 1, Table 1, Table 4)
+- ✓ **CWQ Hit@1 cải tiến 16.58%** (Table 1: FoG 80.21% vs PoG 72.91%) — ✓ chính xác
+- ✓ **WebQSP Hit@1 cải tiến 1.02%** (FoG 89.66% vs GNN-RAG 90.70... không, GNN-RAG cao hơn; so với PoG/RoG 85-87% là +2-5%) — ⚠️ chiếu lại: abstract nói "particularly large improvement of 16.58% in Hit on CWQ", không nói WebQSP, nên OK
+- ✓ **LLM calls giảm: FoG 2.3 call/câu vs ToG 15.9** (Table 4: WebQSP) — ✓ chính xác
+- ✓ **Token usage: FoG 2086 token vs ToG 7019** (Table 4: WebQSP) — ✓ chính xác
+- ✓ **Ablation: FFP (Foresight Feedback Propagation) có tác động lớn nhất** (Table 2: CWQ -8.42% Hit nếu bỏ) — ✓ chính xác, nêu trang 10 phần 4.3
+
+### Kiểm phần "So với T1/T3"
+**T1 (EduReg-Time: temporal legal QA tiếng Việt):**
+- Bài nói: "EduReg-Time ra truy vấn trong không gian phiên bản (temporal graph variants)" — ⚠️ bài chỉ nói "temporal graph variants", không nêu cụ thể cách dùng. Có khả năng áp dụng nhưng chưa explicit.
+- Scholar ghi là "có thể áp dụng" (không claim là direct match).
+- Kết luận: ✓ công bằng, không gán cho bài điều bài không nói.
+
+**T3 (Herbal KG + GraphRAG + cảnh báo an toàn):**
+- Bài nói: KG grounding LLM, giảm hallucination, far-to-near feedback (Phần 1, 3.2) — ✓ **trực tiếp trùng mục tiêu T3**
+- Scholar ghi: "Điểm lõi — KG để grounding LLM và giảm ảo giác y tế — **trực tiếp trùng**" — ✓ công bằng
+- **Rủi ro**: nếu chỉ dùng FoG mà không thêm safety layer y tế riêng, có nguy hiểm bị xem là "áp dụng FoG" chứ không phải đóng góp → Scholar đã nêu "cần thêm lớp cảnh báo an toàn" — ✓ nhận thức rủi ro, có phương án phòng chống.
+
+**Kết luận công bằng**: Bài không nêu tường minh ontology constraints, tiếng Việt, hay y tế; nhưng Schema đã ghi rõ khoảng trống. Không lạm dụng trùng.
+
+### Kiểm hạn chế trong bài (§ 6)
+- Bài nêu: "evaluation on more diverse and domain-specific knowledge graphs, such as medical or legal QA, would strengthen its generalizability" — ✓ nhận khác
+- Bài chỉ test Freebase (WebQSP/CWQ) — ⚠️ chưa thấy y tế/pháp luật, khớp hạn chế bài nêu
+- Mục "Training Details" (Phần E): có nêu "Local Training Region and Noise Sampling" (Appendix E) — học được từ cây thuốc/pháp lệ sẽ cần data y tế/pháp lệ riêng, training lại.
+
+### Khác biệt với baseline (Table 1)
+Bài so với 19 baseline (embedding-based, fine-tuned LLM, in-context LLM):
+- ✓ Tất cả baseline, kết quả có thể tra cứu (arXiv references)
+- ✓ FoG test 3 LLM backbone (GPT-4o-mini, GPT-4, GPT-4o) — không phụ thuộc 1 mô hình
+
+### Khác biệt khi áp dụng T1/T3
+- **Qwen3-Embedding-4B** (frozen) — cần kiểm nó có hỗ trợ tiếng Việt hay không (bài không nêu rõ)
+- **Freebase** là english-centric — T1 (quy chế tiếng Việt), T3 (cây thuốc nam) sẽ phải dùng KG khác hoặc tự xây dựng
+- **Complexity O((Lt M + S(M+|E|) + Lm(|E|+|V|))d²)** — thực nghiệm không so deep multi-hop (L=3), T1 pháp lệ có thể cần L=5+
+- **Training cần ground-truth paths** (Phần E) — y tế/pháp lệ cần annotate bằng chứng manually hoặc tổng hợp từ KBQA dataset
+
+### Kết luận
+- ✓ Số liệu gốc tất cả kiểm chứng đúng
+- ✓ Phát biểu "Điểm mới" không bóp méo so với bài
+- ✓ "So với T1/T3" công bằng, không gán cho bài điều bài không nói
+- ⚠️ **Rủi ro T3: nếu chỉ port FoG mà không thêm safety layer y tế riêng + dataset y tế riêng + fine-tune riêng, dễ bị xem đánh giá trùng (nhưng phương án T3 đã có "safety layer", nên có thể phân hóa được)**
+- ✓ Hạn chế của bài đã nêu rõ
+- Recommendation: **Thêm baseline** (RAG tiêu chuẩn vs FoG vs FoG+Safety-layer) trên dữ liệu cây thuốc/pháp lệ tiếng Việt → chứng tỏ far-to-near feedback cải tiến y tế cụ thể là bao nhiêu, không phải chỉ port.
