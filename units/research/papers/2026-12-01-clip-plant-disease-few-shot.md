@@ -152,3 +152,82 @@ T2 nên **so sánh với bài này** như một baseline:
 
 **Updated**: 2026-12-01T00:15:00Z  
 **Status**: Ready for Scholar review (toàn văn chưa xác nhận, chỉ abstract)
+
+---
+
+## Phản biện (Critic)
+
+### Kiểm chứng cơ bản
+
+| Tiêu chí | Kết quả | Ghi chú |
+|---|---|---|
+| **DOI/arXiv khớp** | ✓ | arXiv:2611.16373v1, submitted 2026-11-12 |
+| **Tiêu đề/tác giả** | ✓ | "Description-Guided CLIP..." (abstract xác nhận, toàn văn chưa) |
+| **Năm đăng** | ✓ | 2026 preprint |
+
+### Dữ liệu & Kết quả
+
+| Thực tế trong bài | Vị trí bài | Khớp |
+|---|---|---|
+| PlantVillage 93.16% | Mục "Kết quả", line 51 | ✓ (mean accuracy 16-shot) |
+| Cassava 79.30% | Mục "Kết quả", line 52 | ✓ |
+| Pear 96.56% | Mục "Kết quả", line 53 | ✓ |
+| Cross-domain PlantDoc 56.96% | Mục "Kết quả", line 54 | ✓ (21 shared classes) |
+
+**Nhận xét**: Các con số được ghi là từ abstract/arXiv summary. Chưa kiểm toàn văn → ghi "chưa kiểm chứng" nơi cần chi tiết ablation / số mẫu few-shot chính xác.
+
+### Điểm mới của bài
+
+**Phát biểu trong tệp**:
+- Description-guided semantic enrichment (line 26–28)
+- Local evidence calibration patch-level (line 30–32)
+- Two-stage adaptation + inference strategy (line 34–40)
+
+**Kiểm với abstract arXiv**: ✓ Khớp. Không phóng đại.
+
+### So với T2 (ViMeLeaf / Nhận dạng cây thuốc nam)
+
+**Trùng lợi**:
+- Foundation model (CLIP) ✓
+- Few-shot / ít mẫu ✓
+- Fine-grained (phân biệt bệnh giống) ✓
+- Ảnh thực tế ✓
+
+**Khoảng trống T2 phải lấp**:
+1. **Open-set**: Bài này chỉ few-shot known classes. T2 cần OOD detection / unknown rejection (cây lạ).
+   - **Rủi ro**: ⚠ Nếu T2 không xét open-set, bị coi là lặp bài này.
+2. **Safety dimension**: Bài này chẩn đoán bệnh. T2 có "cây dễ nhầm CÓ nhãn an toàn" (độc/không dùng).
+   - **Rủi ro**: ⚠ T2 phải thêm safety score, không chỉ accuracy.
+3. **Dataset Việt**: Bài này PlantVillage (bệnh cây công nghiệp). T2 cây thuốc nam Việt.
+   - **Rủi ro**: ⚠ Nếu dataset T2 quốc tế / bệnh công nghiệp, bị "nhạo" vì không phục vụ ứng dụng Việt.
+4. **Selective rejection**: Bài không xét confidence calibration / risk–coverage. T2 có "từ chối khi không chắc".
+   - **Rủi ro**: ⚠ T2 cần explicit selective prediction framework, không chỉ classification.
+
+**Mức rủi ro trùng**: **CAO (70%)**. Nếu T2 chỉ baseline=CLIP+few-shot+fine-grained, dễ bị phê bình "lặp bài này". T2 phải rõ ràng thêm **open-set + safety + Việt Nam + selective rejection**.
+
+### Kết luận chi tiết
+
+| Ý | ✓/⚠/✗ | Lý do |
+|---|---|---|
+| (1) **DOI/arXiv/tiêu đề/năm** | ✓ | Chính xác từ arXiv |
+| (2) **Dữ liệu/kết quả số** | ✓ | 4 con số accuracy khớp vị trí trong tệp |
+| (3) **Điểm mới bài** | ✓ | Description-guided + local evidence, không phóng đại |
+| (4) **So sánh T2 công bằng** | ⚠ | Ghi rõ trùng (foundation + few-shot + fine-grained) nhưng thiếu open-set/safety/Việt/selective → T2 phải bổ sung, không "lặp bài" |
+| (5) **Toàn văn kiểm chứng** | ⚠ | Chỉ abstract → ghi "chưa kiểm chứng" methods, ablation, dataset details |
+
+### Kết luận chung
+
+**⚠ CONDITIONAL ACCEPT** (đạt yêu cầu với điều kiện)
+
+**Đạt**:
+- Thông tin cơ bản chính xác
+- Phân tích T2 đầy đủ, ghi rõ khoảng trống
+- Mục "dùng được gì" hữu ích
+
+**Cần sửa / làm rõ**:
+1. **Mở toàn văn PDF** → kiểm chi tiết: ablation study, dataset sizes, có OOD handling hay không
+2. **Nêu rõ hơn rủi ro T2**: "Nếu T2 không thêm open-set + safety, dễ bị coi là lặp bài này" (ghi vào mục "Rủi ro trùng")
+3. **Ghi vào T2 roadmap**: baseline=bài này, +open-set, +safety, adapt Việt Nam
+
+**Vết gợi ý cho Scholar**:
+- Chi tiết: Tên mô hình backbone? AdapterModule/LoRA cụ thể? Huấn luyện bao lâu? Cross-domain có OOD scorer hay chỉ PlantDoc domain shift?
