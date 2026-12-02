@@ -21,3 +21,13 @@ Dean thêm đề xuất từ các bài đã đọc: mục tiêu, dữ liệu, ba
 - Metric: Hit@1/Hit@3, MRR (so được với ShenNongDiet); **recall cảnh báo bắt buộc**, tỉ lệ khuyến nghị không phù hợp, độ chính xác từ chối (ba chỉ số tác giả đề xuất mà chưa làm); tỉ lệ truy vết bằng chứng; McNemar giữa (4) và (5), bootstrap 95% CI.
 - GPU: không bắt buộc nếu dùng LLM qua API và embedding nhỏ; nếu chạy LLM mở 7-8B hoặc embedding lớn cục bộ cần GPU khoảng 16-24 GB. Không fine-tune ở bước này.
 - Ghi chú: E1 và E2 chạy chung một KG và một bộ câu hỏi để tiết kiệm công gán nhãn.
+
+## E5 (T1) Bộ câu hỏi đối chứng: cố định câu hỏi, chỉ đổi mốc áp dụng
+
+- Nguồn: RES-73/RES-75/RES-77, bài *GlobalHRBench* (arXiv 2611.29852, `papers/2026-11-30-globalhr-bench-legal-qa.md`). Bài cố định sự kiện, luật và kết luận, chỉ đổi ngôn ngữ câu hỏi để đo riêng ảnh hưởng của ngôn ngữ (1.920 prompt); thêm ablation bằng chứng: có đoạn luật quyết định / thêm đoạn khu vực khác gây nhiễu / bỏ đoạn quyết định. Bài không có trục thời gian, nên giả thuyết T1 không đổi; chỉ mượn thiết kế đối chứng.
+- Mục tiêu: đo riêng ảnh hưởng của **mốc áp dụng** (ngày hỏi, khoá tuyển sinh) lên câu trả lời quy chế: cùng một câu hỏi, đáp án đúng đổi theo phiên bản văn bản còn hiệu lực.
+- Dữ liệu: văn bản **công khai** của Bộ GD&ĐT (quy chế đào tạo và văn bản sửa đổi/thay thế); mỗi câu hỏi gốc nhân thành 2-4 biến thể mốc áp dụng (trước/sau sửa đổi), đáp án và Điều căn cứ do người duyệt. Không dùng văn bản nội bộ trường.
+- Baseline: (1) LLM closed-book; (2) RAG không thời gian; (3) RAG + đưa đúng đoạn văn bản còn hiệu lực (trần trên); (4) của mình (đồ thị phiên bản, E3). Ablation kiểu GlobalHRBench: thêm đoạn phiên bản cũ làm nhiễu; bỏ đoạn phiên bản quyết định.
+- Metric: strict pass theo rubric (đúng kết luận + đúng Điều căn cứ còn hiệu lực); **mức giảm tương đối giữa mốc tốt nhất và kém nhất** (như chỉ số language decline của bài); tỉ lệ trích Điều đã hết hiệu lực; khoảng tin cậy bootstrap 95%.
+- GPU: không cần nếu dùng LLM qua API; LLM mở 7-8B cục bộ cần GPU khoảng 16 GB.
+- Ghi chú: E3 nằm trên nhánh `agent/RES-33`, E4 trên `agent/RES-53-taxonet` (chưa vào `develop`); E5 dùng chung bộ câu hỏi thời gian với E3. Số liệu Bảng 1-4 của GlobalHRBench chưa kiểm chứng toàn văn, không trích khi viết bài.
