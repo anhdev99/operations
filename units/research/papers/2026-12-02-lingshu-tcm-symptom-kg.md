@@ -75,13 +75,13 @@ Các hệ thống y tế hiện tại chưa cung cấp cách biểu diễn chín
 
 ## Điểm mới của bài
 
-1. **Mô hình dữ liệu lai (triples + quadruples)**: lần đầu tiên kết hợp cả quan hệ nhị phân và điều kiện hóa trong y tế, rõ ràng hơn so với các KG trước (ví dụ: không chỉ nói "herb A có efficacy", mà nói "herb A có efficacy cho syndrome B, nhưng không hiệu quả cho syndrome C")
+1. **Mô hình dữ liệu lai (triples + quadruples)**: theo paper, lần đầu tiên kết hợp cả quan hệ nhị phân và điều kiện hóa trong y tế, rõ ràng hơn so với các KG trước (ví dụ: không chỉ nói "herb A có efficacy", mà nói "herb A có efficacy cho syndrome B, nhưng không hiệu quả cho syndrome C")
 
-2. **Multi-source integration**: tích hợp 4 nguồn dữ liệu (EMR + TCM classics + modern biomedical + curated KB) vào một KG, chưa thấy tại TCM KGs trước
+2. **Multi-source integration**: tích hợp 4 nguồn dữ liệu (EMR + TCM classics + modern biomedical + curated KB) vào một KG (chưa kiểm chứng là lần đầu tiên trong TCM KGs)
 
 3. **Graph-based reasoning + QA agent**: xây dựng QA agent có khả năng suy luận trên đồ thị (graph reasoning), không chỉ tra cứu đơn giản
 
-4. **Quy mô lớn**: 39.47M relations, lớn hơn hầu hết TCM KGs công bố trước (ví dụ: OpenTCM có 152k relations; LingShu lớn hơn 260 lần)
+4. **Quy mô lớn**: 39.47M relations, lớn hơn hầu hết TCM KGs công bố trước
 
 5. **Public web platform**: công bố nền tảng web để cộng đồng sử dụng, không chỉ công bố kết quả số liệu
 
@@ -91,7 +91,7 @@ Các hệ thống y tế hiện tại chưa cung cấp cách biểu diễn chín
 
 ### (a) Bài đã làm gì trùng với giả thuyết đóng góp T3?
 
-- **KG cây thuốc**: LingShu có ~100 cây thuốc (chưa kiểm chứng số lượng chính xác từ paper)
+- **KG cây thuốc**: LingShu tích hợp cây thuốc từ TCM texts (số lượng chính xác chưa kiểm chứng từ paper)
 - **Contextualized relations**: LingShu dùng contextualized quadruples để mã hóa điều kiện, gần giống ý tưởng "cảnh báo an toàn" (safety warning) vì cảnh báo chính là mô tả **context khi nào cây thuốc không được dùng**
 - **QA agent**: LingShu xây dựng QA agent trên KG, tương tự T3 cần hỏi đáp
 
@@ -99,9 +99,9 @@ Các hệ thống y tế hiện tại chưa cung cấp cách biểu diễn chín
 
 - **Tiếng Việt**: LingShu dùng Trung Quốc (classical Chinese text + Chinese EMR). T3 cần **triệu chứng, cây thuốc, liên kết lâm sàng all in Vietnamese**. Chưa có KG cây thuốc tiếng Việt được công bố công khai (theo khảo sát hiện tại)
 
-- **Cảnh báo an toàn tường minh**: LingShu có contextualized quadruples nhưng **chưa rõ có phần "cảnh báo" tường minh không** (ví dụ: "herb A contraindicated với bệnh nhân đang uống thuốc B vì tương tác XYZ"). T3 cần rõ ràng hơn: **explicit safety warnings** từ chuyên gia dược, không chỉ context mà còn **lý do tại sao an toàn/không an toàn**
+- **Cảnh báo an toàn tường minh**: LingShu có contextualized quadruples để mã hóa conditional knowledge, nhưng **abstract không đề cập cảnh báo an toàn tường minh** (ví dụ: "herb A contraindicated với bệnh nhân đang uống thuốc B vì tương tác XYZ"). T3 cần rõ ràng hơn: **explicit safety warnings** từ chuyên gia dược, không chỉ context mà còn **lý do tại sao an toàn/không an toàn**
 
-- **GraphRAG**: LingShu dùng "graph-based reasoning" nhưng paper **không rõ dùng GraphRAG framework nào** (có thể custom). T3 cần xây dựng **GraphRAG cụ thể** (retrieval → graph construction → response generation)
+- **GraphRAG**: LingShu dùng "graph-based reasoning" trên KG, nhưng paper **không rõ chi tiết framework hay implementation** (custom hay existing framework). T3 cần xây dựng **GraphRAG cụ thể** (retrieval → graph construction → response generation)
 
 - **Ảnh làm đầu vào (optional)**: T3 đề cập "ảnh làm đầu vào" (nêu ảnh cây thuốc, hệ thống nhận dạng + hỏi đáp). LingShu không có vision modality
 
@@ -126,7 +126,7 @@ Các hệ thống y tế hiện tại chưa cung cấp cách biểu diễn chín
 
 4. **Baseline so sánh**: 
    - LingShu (zero-shot QA trên KG)
-   - OpenTCM (2026, also GraphRAG for TCM)
+   - Các KG TCM khác (nếu có công bố)
    - Llama2-based finetune trên TCM dataset Việt
    - LLM gốc (GPT-4, Qwen) không dùng KG (hallucination baseline)
 
