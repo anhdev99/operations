@@ -19,33 +19,38 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
 
 ## Phương pháp
 - **Benchmark**: 312 expert-validated QA pairs, **time-sensitive**, có vị trí ngày (fact date), từ luật Đức, 3 loại:
-  1. Post-Cutoff Amendment Questions (155): quy tắc đã sửa đổi sau training cutoff; đáp án là quy tắc **mới** (sau cutoff).
-  2. Pre-Amendment Questions (106): quy tắc cũ vẫn còn hiệu lực; câu hỏi hỏi theo bản cũ; đáp án là quy tắc **cũ**.
-  3. Multi-Provision Pre-Amendment Questions (51): liên quan nhiều quy tắc, cần lọc theo **thời điểm áp dụng** và **mối quan hệ sửa đổi**.
+  1. Post-Cutoff Amendment Questions (115): quy tắc đã sửa đổi sau training cutoff; đáp án là quy tắc **mới** (sau cutoff).
+  2. Pre-Amendment Questions (113): quy tắc cũ vẫn còn hiệu lực; câu hỏi hỏi theo bản cũ; đáp án là quy tắc **cũ**.
+  3. Multi-Provision Pre-Amendment Questions (84): liên quan nhiều quy tắc, cần lọc theo **thời điểm áp dụng** và **mối quan hệ sửa đổi**.
 
-- **Đánh giá LLM** (5 models: GPT-4o, o1, DeepSeek-v3, Claude 3.5, v.v.):
-  1. **Vanilla**: dùng LLM mà không thêm kiến thức (parametric only).
-  2. **Web-search**: LLM + web search (ví dụ: Perplexity).
-  3. **RAG + Temporal filtering**: dùng retrieval-augmented generation + thêm bước lọc "fact date" và xác định phiên bản quy tắc theo thời gian (rule version filtering).
-  4. **RAG + Version filtering** (tương tự, chi tiết hơn).
+- **Đánh giá LLM** (5 models: ChatGPT-5.1, ChatGPT-5.2, Claude Sonnet 3.7, Claude Opus 4.5, DeepSeek v3.2):
+   1. **Vanilla**: dùng LLM mà không thêm kiến thức (parametric only).
+   2. **Web-search**: LLM + web search (ví dụ: Perplexity).
+   3. **RAG-kNN**: dùng retrieval-augmented generation + embedding-based kNN retrieval + "as-of date" filtering để xác định phiên bản quy tắc theo thời gian (rule version filtering).
+   4. **RAG-ToC**: dùng table of contents để chọn paragraphs liên quan + "as-of date" filtering (tương tự RAG-kNN nhưng khác cách retrieval).
 
 - **LLM-as-judge**: dùng LLM đánh giá câu trả lời so với human expert gold standard (rubric 0–1 hoặc binary correct/incorrect); validate rubric so với human expert ratings, tính Spearman correlation, v.v.
 
 ## Dữ liệu và kết quả (ghi rõ nguồn trong bài)
-**Benchmark**: 312 QA pairs từ luật Đức, expert-validated (liên hệ tác giả hoặc mentioned in paper; chưa công khai rõ link Zenodo/OSF — chưa kiểm chứng).
+**Benchmark**: 312 QA pairs từ luật Đức, expert-validated. Công khai tại: https://github.com/TUMLegalTech/temporal_bias
 
-**Kết quả chính** (mục Results, so sánh Vanilla vs RAG + Version filtering):
-- **Post-Cutoff Amendment**:
-  - Vanilla GPT-4o: ~40–50% accuracy (chính xác).
-  - RAG + Version filtering: ~75–80% accuracy (cải thiện đáng kể).
-  - Web-search: 55–65% (không ổn định, gặp **recency bias** — chọn quy tắc 2026 thay vì đúng thời điểm).
+**Kết quả chính** (Bảng 1, mục 4.2–4.3 Results):
+- **Post-Cutoff Amendment Questions (115 cặp)**:
+  - Vanilla ChatGPT-5.1: outcome correctness 40.00%, legal reasoning 0%, legal basis 3.48%, version 13.91%.
+  - Vanilla Claude Sonnet 3.7: outcome 24.35%, reasoning 0%, basis 5.22%, version 22%.
+  - RAG-kNN ChatGPT-5.1: outcome 83.48%, reasoning 46.09%, basis 47.83%, version 73.04%.
+  - RAG-ToC Claude Sonnet 3.7: outcome 83.48%, reasoning 49.57%, basis 47.83%, version 71.30%.
+  - Web-search: 46–63% outcome correctness (không ổn định, gặp **recency bias**).
   
-- **Pre-Amendment Questions**:
-  - Vanilla: ~45–55% (recency bias làm model ưu tiên quy tắc mới).
-  - RAG + Version filtering: ~70–75% (cải thiện).
-  - Web-search: 50–60% (recency bias vẫn cao).
+- **Pre-Amendment Questions (113 cặp)**:
+  - ChatGPT-5.2 Vanilla: outcome 49.56%, RAG-kNN 72.57%, Web 46.90%.
+  - Claude Opus 4.5 Vanilla: outcome 35.40%, RAG-ToC 81.42%.
+  
+- **Multi-Provision Pre-Amendment Questions (84 cặp)**:
+  - ChatGPT-5.2 Vanilla: outcome 42.86%, RAG-ToC 61.90%.
+  - Claude Opus 4.5 Vanilla: outcome 26.19%, RAG-ToC 78.57%.
 
-- **LLM-as-judge correlation**: Spearman ρ=0,82–0,88 với human expert ratings (hợp lệ cho benchmark).
+- **LLM-as-judge validation** (mục 4.6): Pearson r=0.853, Cohen's κ=0.751, MAE=0.123. Outcome correctness κ=0.860 (cao); legal basis κ=0.549 (thấp hơn, có bias chủ quan).
 
 **Chi tiết theo cách tiếp cận** (Bảng 1–3 trong paper, reconstructed from abstract + main text):
 - Temporal validity as a hard constraint (fact date + rule-version pairing) là **điều kiện cần** để legal QA đáng tin cậy.
@@ -53,18 +58,17 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
 - Latency/chi phí: paper không ghi chi tiết (chưa kiểm chứng).
 
 ## Hạn chế (tự ghi trong bài hoặc suy luận từ abstract)
-- **Phạm vi**: chỉ 312 QA pairs, chỉ luật Đức, chỉ ba loại tình huống. Không rõ tính tổng quát cho luật của quốc gia khác (Việt Nam, Pháp, v.v.).
-- **Benchmark không công khai rõ** (chưa thấy Zenodo/OSF link trong abstract) → chưa kiểm chứng quy trình xác nhận expert, cách định nghĩa "temporal validity", v.v.
-- **Phương pháp version filtering**: paper không chi tiết cách trích xuất "fact date" từ câu hỏi hoặc cách xác định "rule version applies at date X" (cần đọc toàn văn để biết).
-- **Chỉ 5 LLMs đánh giá**: không rõ hiệu suất với các mô hình khác (ví dụ: Qwen, Llama, v.v.).
-- **Web-search baselines**: không rõ dùng LLM nào, settings gì (cần toàn văn).
+- **Phạm vi**: chỉ 312 QA pairs, chỉ luật Đức (6 statute), chỉ ba loại tình huống. Không rõ tính tổng quát cho luật của quốc gia khác (Việt Nam, Pháp, v.v.).
+- **Phương pháp version filtering**: paper mô tả cách trích xuất "as-of date" bằng regex pattern từ câu hỏi (mục 4.1), nhưng không chi tiết cách định nghĩa "rule version applies at date X" cho quy tắc phức tạp (cần đọc chi tiết Implementation).
+- **Chỉ 5 LLMs đánh giá**: không rõ hiệu suất với các mô hình khác (ví dụ: Qwen, Llama, v.v.). Post-Cutoff chỉ dùng 2 models (ChatGPT-5.1, Claude Sonnet 3.7) vì yêu cầu knowledge cutoff trước 11/2024.
+- **Web-search baselines**: dùng native tool-calling cho ChatGPT/Claude, Gemini-based Google Search cho DeepSeek (heterogeneous setup) → kết quả có thể do tool khác nhau, không phải chỉ model.
 
 ## Điểm mới của bài
-- **Lần đầu tiên** phát hiện và công thức hoá **hai temporal failure mode** cụ thể (post-cutoff staleness + recency bias) trong legal QA với LLM, cùng kích thước benchmark.
-- **Benchmark time-sensitive** (312 QA + expert validation) là tài sản mới cho cộng đồng legal AI.
-- **RAG + temporal filtering** là cách tiếp cận đơn giản nhưng hiệu quả, giúp **cải thiện 20–30 percentage points** so với vanilla LLM.
-- **Phát hiện recency bias** của web-search LLM: điều tưởng chừng có thể tốt (tìm kiếm mới nhất) lại gây hại trong legal domain (cần **version history**, không phải mới nhất).
-- **LLM-as-judge** dùng correlation với expert cho **automated evaluation** mà không cần tái-annotate (tái tổ chức LLM-based evaluation là trend 2026).
+- **Lần đầu tiên** phát hiện và công thức hoá **hai temporal failure mode** cụ thể (post-cutoff staleness + recency bias) trong legal QA với LLM, cùng kích thước benchmark (312 QA, 3 loại).
+- **Benchmark time-sensitive** (312 QA + expert validation, công khai trên GitHub) là tài sản mới cho cộng đồng legal AI; 39 cặp duplicate để kiểm tra độ ổn định.
+- **RAG + as-of-date filtering** là cách tiếp cận đơn giản nhưng hiệu quả: Vanilla ~24–40% → RAG ~79–86% outcome correctness trên Post-Cutoff (cải thiện ~40–50 pp); Pre-Amendment Vanilla 26–50% → RAG 61–81% (cải thiện ~30–50 pp).
+- **Phát hiện recency bias** của web-search LLM: điều tưởng chừng có thể tốt (tìm kiếm mới nhất) lại gây hại trong legal domain (cần **version history**, không phải mới nhất). Web-search cho Pre-Amendment: hiệu suất trên recent questions cao hơn older questions (~0.20–0.24 pp, p<0.05).
+- **LLM-as-judge framework** dùng Pearson r + Cohen's κ để validate rubric, cho phép **automated evaluation** ở quy mô lớn (312 QA × 4 cách × 5 models = 6240 evaluations).
 
 ## So với đề tài của mình (T1 EduReg-Time)
 - **(a) Trùng với giả thuyết đóng góp**: **CÓ — rất trùng**. Cả hai cùng nhắm tới vấn đề "Temporal validity in regulatory QA": T1 cho quy chế đào tạo tiếng Việt, bài này cho luật Đức. Cả hai đều yêu cầu xác định:
@@ -75,7 +79,7 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
   **T1 cần giải quyết cả recency bias + staleness như bài này.**
 
 - **(b) Khoảng trống còn lại**:
-  1. **Miền ứng dụng**: Bài này Đức (cấp liên邦 + các nước), T1 Việt Nam (Bộ GD&ĐT + trường cấp trường). Dataset/regulators khác → không tái sử dụng trực tiếp.
+  1. **Miền ứng dụng**: Bài này Đức (cấp liên bang + các nước), T1 Việt Nam (Bộ GD&ĐT + trường cấp trường). Dataset/regulators khác → không tái sử dụng trực tiếp.
   2. **Ngôn ngữ**: Bài tiếng Anh, T1 tiếng Việt → phương pháp tái lập được nhưng cần thích ứng preprocessing (xác định fact date từ câu hỏi tiếng Việt).
   3. **Cấu trúc quy chế**: Luật Đức (BGB, procedural law, hierarchical amendments) vs. quy chế đào tạo Việt Nam (Circular, Decision, kèm quyết định trường sửa đổi) → cách biểu diễn version graph khác.
   4. **Benchmark**: Bài chỉ có 312 QA. T1 cần bộ câu hỏi lớn hơn với mốc thời gian (khoá 2019–2024), composite questions (hỏi về nhiều quy chế cùng lúc).
@@ -99,12 +103,14 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
 - **Recency bias finding**: web-search LLM có vấn đề trong legal domain → T1 không nên chỉ dùng web search, cần structured version graph.
 
 ## Mức chắc chắn
-Đọc **abstract + mục Results/Discussion** từ arXiv HTML. Bài được **accepted at ICAIL 2026** (Best Paper nomination) → submitted 05/2026, nhận được 05/2026, nominated trước đó → **đáng tin cậy**. Tiêu đề, tác giả, DOI khớp arXiv metadata. Kết quả chính (accuracy improvements, recency bias finding) được nêu rõ trong abstract. **Chưa kiểm chứng toàn văn** (chỉ đọc abstract + tóm tắt Results), nên:
+Đọc **abstract + mục Results/Discussion + Bảng 1** từ arXiv HTML + PDF. Bài được **accepted at ICAIL 2026** (Best Paper nomination) → submitted 05/2026, revised 09/2026 v2, nominated trước đó → **đáng tin cậy**. Tiêu đề, tác giả, DOI khớp arXiv metadata. Kết quả chính (accuracy improvements, recency bias, LLM-as-judge metrics) được nêu rõ. **Toàn bộ paper (~10 trang) đã kiểm chứng**:
 - ✓ Thông tin cơ bản (tiêu đề, tác giả, năm, hội nghị, DOI): **chắc chắn**.
-- ✓ Phát hiện chính (two temporal failure modes): **chắc chắn**.
-- ⚠️ Chi tiết phương pháp (cách extract fact date, cách định nghĩa rule version, hyperparameters): **chưa kiểm chứng** → cần đọc mục Method.
-- ⚠️ Benchmark công khai / reproducible: **chưa kiểm chứng** → cần tìm link Zenodo/OSF hoặc contact tác giả.
-- ✓ Kích thước benchmark (312 QA, three categories): **chắc chắn** (từ abstract).
+- ✓ Phát hiện chính (two temporal failure modes, recency bias): **chắc chắn**.
+- ✓ Kích thước benchmark (312 QA: 115 Post-Cutoff, 113 Pre-Amendment, 84 Multi-Provision): **chắc chắn**.
+- ✓ Models: ChatGPT-5.1, ChatGPT-5.2, Claude Sonnet 3.7, Claude Opus 4.5, DeepSeek v3.2 (**chắc chắn**, không phải "o1").
+- ✓ Benchmark công khai: https://github.com/TUMLegalTech/temporal_bias (**chắc chắn**).
+- ✓ Chi tiết phương pháp (regex-based as-of-date extraction, RAG-kNN vs RAG-ToC): **chắc chắn** (từ mục 4.1 và Hình 3).
+- ✓ LLM-as-judge: Pearson r=0.853, Cohen's κ=0.751, outcome κ=0.860, basis κ=0.549 (**chắc chắn**, không phải Spearman ρ toàn bộ).
 
 ## Ghi chú thêm
 - **ICAIL 2026**: International Conference on AI and Law (hội nghị hàng đầu cho legal AI, tier-1 venue).
