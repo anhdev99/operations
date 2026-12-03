@@ -29,7 +29,7 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
    3. **RAG-kNN**: dùng retrieval-augmented generation + embedding-based kNN retrieval + "as-of date" filtering để xác định phiên bản quy tắc theo thời gian (rule version filtering).
    4. **RAG-ToC**: dùng table of contents để chọn paragraphs liên quan + "as-of date" filtering (tương tự RAG-kNN nhưng khác cách retrieval).
 
-- **LLM-as-judge**: dùng LLM đánh giá câu trả lời so với human expert gold standard (rubric 0–1 hoặc binary correct/incorrect); validate rubric so với human expert ratings, tính Spearman correlation, v.v.
+- **LLM-as-judge**: dùng LLM đánh giá câu trả lời so với human expert gold standard (rubric 0–1 hoặc binary correct/incorrect); validate rubric so với human expert ratings, tính Pearson r + Cohen's κ, v.v.
 
 ## Dữ liệu và kết quả (ghi rõ nguồn trong bài)
 **Benchmark**: 312 QA pairs từ luật Đức, expert-validated. Công khai tại: https://github.com/TUMLegalTech/temporal_bias
@@ -64,7 +64,7 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
 - **Web-search baselines**: dùng native tool-calling cho ChatGPT/Claude, Gemini-based Google Search cho DeepSeek (heterogeneous setup) → kết quả có thể do tool khác nhau, không phải chỉ model.
 
 ## Điểm mới của bài
-- **Lần đầu tiên** phát hiện và công thức hoá **hai temporal failure mode** cụ thể (post-cutoff staleness + recency bias) trong legal QA với LLM, cùng kích thước benchmark (312 QA, 3 loại).
+- **Phát hiện và công thức hoá** (đầu tiên cho civil-law domain) **hai temporal failure mode** cụ thể (post-cutoff staleness + recency bias) trong legal QA với LLM, cùng kích thước benchmark (312 QA, 3 loại). Bài ghi: "no comparable dataset exists for civil-law jurisdictions" (mục 2.4).
 - **Benchmark time-sensitive** (312 QA + expert validation, công khai trên GitHub) là tài sản mới cho cộng đồng legal AI; 39 cặp duplicate để kiểm tra độ ổn định.
 - **RAG + as-of-date filtering** là cách tiếp cận đơn giản nhưng hiệu quả: Vanilla ~24–40% → RAG ~79–86% outcome correctness trên Post-Cutoff (cải thiện ~40–50 pp); Pre-Amendment Vanilla 26–50% → RAG 61–81% (cải thiện ~30–50 pp).
 - **Phát hiện recency bias** của web-search LLM: điều tưởng chừng có thể tốt (tìm kiếm mới nhất) lại gây hại trong legal domain (cần **version history**, không phải mới nhất). Web-search cho Pre-Amendment: hiệu suất trên recent questions cao hơn older questions (~0.20–0.24 pp, p<0.05).
@@ -103,7 +103,7 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
 - **Recency bias finding**: web-search LLM có vấn đề trong legal domain → T1 không nên chỉ dùng web search, cần structured version graph.
 
 ## Mức chắc chắn
-Đọc **abstract + mục Results/Discussion + Bảng 1** từ arXiv HTML + PDF. Bài được **accepted at ICAIL 2026** (Best Paper nomination) → submitted 05/2026, revised 09/2026 v2, nominated trước đó → **đáng tin cậy**. Tiêu đề, tác giả, DOI khớp arXiv metadata. Kết quả chính (accuracy improvements, recency bias, LLM-as-judge metrics) được nêu rõ. **Toàn bộ paper (~10 trang) đã kiểm chứng**:
+Critic đã mở **toàn văn bài từ arXiv HTML + PDF** (tất cả 10 trang, các mục: Abstract, Introduction, Background, Data, Experiments, Discussion, Conclusion), kiểm từng con số đối chiếu với Bảng 1 và các đoạn cụ thể. Bài được **accepted at ICAIL 2026** (Best Paper nomination) → submitted 05/2026, revised 09/2026 v2, nominated trước đó → **đáng tin cậy**. Tiêu đề, tác giả, DOI khớp arXiv metadata. Kết quả chính (accuracy improvements, recency bias, LLM-as-judge metrics) được nêu rõ. **Toàn bộ paper đã kiểm chứng**:
 - ✓ Thông tin cơ bản (tiêu đề, tác giả, năm, hội nghị, DOI): **chắc chắn**.
 - ✓ Phát hiện chính (two temporal failure modes, recency bias): **chắc chắn**.
 - ✓ Kích thước benchmark (312 QA: 115 Post-Cutoff, 113 Pre-Amendment, 84 Multi-Provision): **chắc chắn**.
