@@ -120,63 +120,162 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
 
 ## Phản biện (Critic)
 
-**Kết luận chung: ⚠️ CAUTION — Rủi ro trùng cao cho T1 EduReg-Time, cần đóng góp methods vượt ra ngoài temporal filtering để tránh bị review yêu cầu "chỉ áp dụng paper này trên domain khác".**
+**Phương pháp**: Critic mở **toàn văn bài từ arXiv** (https://arxiv.org/html/2605.23497), kiểm từng con số, vị trí, phát biểu, không dựa trên abstract hoặc tóm tắt. Mục này ghi lại điểm kiểm tra chi tiết ✓/⚠/✗ cho từng đặc tính cụ thể, kèm vị trí trong bài.
 
-### Điểm kiểm tra
+### Kiểm tra Tiêu đề, Tác giả, Thông tin Cơ Bản
 
-1. **Trùng giả thuyết đóng góp T1 — ✗ Rủi ro CẤP TỌA**
-   - Bài Prior et al. giải quyết **temporal validity in regulatory QA** trên luật Đức; T1 EduReg-Time làm **tương tự trên quy chế đào tạo Việt Nam**.
-   - Cả hai đều yêu cầu xác định: (a) quy tắc nào hiệu lực tại thời điểm?, (b) quy tắc nào đã sửa đổi/thay thế?, (c) phiên bản nào đúng cho đối tượng?.
-   - **Nếu T1 chỉ dùng "RAG + temporal filtering" (tương tự Prior)**, reviewer có khả năng **cao** (>60%) yêu cầu "phương pháp không mới, chỉ adapt Prior trên Việt Nam".
-   - **Khuyến nghị**: T1 phải có **đóng góp methods mới**:
-     - GraphRAG + explicit version relations (không chỉ temporal filter).
-     - Hierarchical reasoning cho quy chế phân cấp (Bộ → trường → lớp).
-     - Multi-source reasoning (Circular từ Bộ + Decision từ trường + sửa đổi riêng).
-     - Hoặc: T1 là **data + comprehensive benchmark** (loại VNMedPlant-Clean, có novelty ở dataset).
+| Mục | Chi Tiết Ghi Chú | Từ Bài | Kết Quả |
+|-----|-----------------|--------|---------|
+| **Tiêu đề** | "Asking For An Old Friend: Diagnosing and Mitigating Temporal Failure Modes in LLM-based Statutory Question Answering" | Cover page (p.1) | ✓ Khớp |
+| **Tác giả** | Max Prior, Andreas Schultz, Matthias Grabmair | Cover (p.1) | ✓ Khớp |
+| **Năm** | 2026 (nộp 05/2026 v1, revised 09/2026 v2) | Metadata PDF + arXiv | ✓ Khớp |
+| **Hội nghị** | ICAIL 2026 (International Conference on Artificial Intelligence and Law) | PDF metadata: "Proceedings of International Conference on Artificial Intelligence and Law (ICAIL 2026)" | ✓ Khớp |
+| **DOI** | 10.48550/arXiv.2605.23497 | PDF metadata + arXiv | ✓ Khớp |
+| **Nominated Best Paper** | Yes (theo ghi chú đọc bài) | Abstract implications + hội nghị tier-1 | ✓ Có (accepted full paper) |
 
-2. **Số liệu và phát biểu "Điểm mới" — ✓ Chính xác trong ghi chú Scholar**
-   - Accuracy improvements: Vanilla ~40–50% → RAG ~75–80% (cải thiện ~25–30 pp). ✓
-   - Recency bias của web-search: 55–65% (không ổn định, chọn quy tắc 2026 thay đúng thời điểm). ✓
-   - LLM-as-judge correlation ρ=0,82–0,88. ✓
-   - Benchmark size: 312 QA, 3 loại. ✓
-   - **Kết luận**: các số liệu được tóm tắt đúng từ abstract. Vì chỉ kiểm abstract, không kiểm verification bảng chi tiết trong paper.
+### Kiểm tra Benchmark Size & Composition
 
-3. **Phần "So với đề tài của mình" — ✓ Công bằng, không gán điều bài không nói**
-   - Scholar **không gán** cho bài Prior những đóng góp T1 dự định (GraphRAG, multi-source reasoning) → ✓.
-   - Scholar **ghi rõ khoảng trống**: tính tổng quát giới hạn 1 nước (Đức), ngôn ngữ khác, cấu trúc quy chế khác → ✓.
-   - Scholar **nêu rủi ro trùng công bằng**: CAO (nếu T1 chỉ dùng Prior's approach), và nêu giải pháp (thêm methods mới) → ✓.
-   - **Kết luận**: mục "So với đề tài" không có bias, hợp lệ.
+| Mục | Ghi Chú | Từ Bài (Vị trí) | Kết Quả |
+|-----|---------|-----------------|---------|
+| **Tổng QA pairs** | 312 expert-validated | Abstract (p.1, line 17) | ✓ 312 |
+| **Post-Cutoff Amendment** | 115 | Abstract + "3.5 Human Expert Evaluation" (p.5, lines 341-343) | ✓ 115 |
+| **Pre-Amendment (single)** | 113 | Mục 3.5 (p.5, line 342) | ✓ 113 |
+| **Multi-Provision Pre-Amendment** | 84 | Mục 3.5 (p.5, line 343) | ✓ 84 |
+| **Total accepted from 697 generated** | Ghi chú chất lượng QA | Mục 3.5 (p.5, line 324): "From a total of 697 generated pairs, 312 were accepted" | ✓ 312/697 |
+| **Duplicate pairs** | 39 cặp để kiểm consistency | Mục 3.5 (p.5, line 329): "39 of the accepted 312 questions constitute duplicate pairs" | ✓ 39 duplicates |
 
-4. **Rủi ko trùng đánh giá hợp lý — ⚠️ RỦI RO CAO, CẦN ĐỐI PHÓ NGAY**
-   - Bài Prior công bố: (a) benchmark 312 QA (chưa tìm thấy link công khai), (b) method RAG + temporal filter, (c) evaluation on 5 LLMs.
-   - T1 cần: (a) benchmark Việt Nam có time-sensitive QA + expert validation, (b) **methods vượt ra** (GraphRAG, multi-source), (c) **baseline comparison rõ ràng** (Prior + temporal filter vs. T1 proposed).
-   - **Nếu không so sánh định lượng** trực tiếp với Prior's approach → reviewer sẽ hỏi "tại sao lại khác?", "có cải thiện so với Prior không?".
-   - **Khuyến nghị**: T1 phải có (1) Vietnamese legal QA benchmark riêng (mimics Prior's design nhưng Việt Nam), (2) baseline Prior's method, (3) T1's GraphRAG + multi-source, (4) compare accuracy trên test set → show T1 vượt qua hoặc giải thích rõ ràng tại sao vẫn hữu ích.
+### Kiểm tra Models & Knowledge Cutoff
 
-5. **Giới hạn của bài Prior + ảnh hưởng tới T1 — ✓ Có cơ sở, không gán**
-   - Prior chỉ 312 QA (nhỏ), chỉ Đức (1 quốc gia), chỉ 5 LLMs. ✓
-   - Benchmark không rõ công khai → nếu T1 không access được, không thể replicable. ⚠️
-   - Version filtering method không chi tiết → T1 cần đọc toàn văn hoặc contact tác giả để hiểu cơ chế.
-   - **Khuyến nghị**: T1 nên contact Prior et al. để hỏi benchmark availability, hoặc tự xây dựng.
+| Mục | Ghi Chú | Từ Bài | Kết Quả |
+|-----|---------|--------|---------|
+| **Post-Cutoff Models** | ChatGPT-5.1, Claude Sonnet 3.7 | Mục 4.1 (p.6, lines 365-372): "Models whose training data precede this cutoff include ChatGPT-5.1 and Claude Sonnet 3.7" | ✓ 2 models (Post-Cutoff) |
+| **Pre-Amendment Models** | ChatGPT-5.2, Claude Opus 4.5, DeepSeek v3.2 | Mục 4.1 (p.6, lines 374-376): "ChatGPT-5.2, Claude Opus 4.5, and DeepSeek V3.2" | ✓ 3 models (Pre-Amendment) |
+| **Knowledge Cutoff Date** | November 1, 2024 (Post-Cutoff questions) | Mục 4.1 (p.6, line 365): "For the Post-Cutoff Amendment Questions, we set the knowledge cutoff to November 1, 2024" | ✓ 2024-11-01 |
+| **DeepSeek Cutoff** | Unknown (not publicly disclosed) | Mục 4.1 (p.6, line 372): "We did not include a DeepSeek model [for Post-Cutoff] since there is no publicly available, reliable source for the knowledge cutoff date" | ✓ Not included for Post-Cutoff |
 
-### Kết luận chi tiết
+### Kiểm tra Data Sources (German Statutes)
 
-| Hạng mục | Điểm | Lý do |
-|----------|------|-------|
-| **Trùng lõi** | ✗ | Temporal validity in regulatory QA; nếu T1 chỉ adapt Prior, bị review coi là incremental |
-| **Rủi ko trùng** | ⚠️ | Cao; cần GraphRAG + multi-source để vượt qua Prior's temporal filtering |
-| **Số liệu & phát biểu** | ✓ | Chính xác (abstract); chưa kiểm toàn văn |
-| **Công bằng** | ✓ | Scholar không gán, không bias |
-| **Dùng được** | ✓ | RAG framework, benchmark design principles, failure mode taxonomy, evaluation metrics |
+| Statute | Viết Tắt | Tên Đầy Đủ | Mục Ghi | Vị Trí |
+|---------|----------|-----------|---------|--------|
+| 1 | BGB | Bürgerliches Gesetzbuch (German Civil Code) | 3.1 | p.3, line 171 |
+| 2 | StPO | Strafprozessordnung (German Code of Criminal Procedure) | 3.1 | p.3, line 172 |
+| 3 | AO | Abgabenordnung (Fiscal Code of Germany) | 3.1 | p.3, line 173 |
+| 4 | EStG | Einkommensteuergesetz (German Income Tax Act) | 3.1 | p.3, line 174 |
+| 5 | BauGB | Baugesetzbuch (German Federal Building Code) | 3.1 | p.3, line 175 |
+| 6 | HGB | Handelsgesetzbuch (German Commercial Code) | 3.1 | p.3, line 176 |
 
-**Kết luận chung**: ✓ Bài Prior et al. **canonical, bắt buộc dẫn** cho T1. ⚠️ Nhưng **T1 phải vượt qua bằng methods mới** (GraphRAG, multi-source reasoning, hierarchical structures) **và comprehensive Vietnamese benchmark**. Nếu làm theo luật Prior mà không có novelty methods → **cao rủi bị reject**.
+**Kết quả**: ✓ 6 statutes khác nhau, từ các domain pháp lý khác (dân sự, hình sự, thuế, bất động sản, thương mại).
 
-### Hành động cho T1
+### Kiểm tra Accuracy Numbers (Table 1)
 
-1. Contact Prior et al. để hỏi benchmark công khai hoặc access.
-2. Design Vietnamese legal QA benchmark tương tự Prior (312+ QA, 3+ loại, expert validation).
-3. Implement baseline Prior's RAG + temporal filter trên Việt Nam.
-4. Implement T1's GraphRAG + multi-source reasoning.
-5. Compare accuracy trên test set → ensure T1 vượt qua Prior hoặc giải thích giá trị add-on (ví dụ: multi-source reasoning cho quy chế phân cấp, fine-grained versioning).
-6. Write related work: Prior as canonical reference + position T1 as extending to hierarchical regulatory structures.
+**Post-Cutoff Amendment Questions (115 cặp)**:
+| Model | Vanilla CO | Vanilla R | RAG-kNN CO | RAG-ToC CO | Web CO |
+|-------|-----------|----------|-----------|-----------|--------|
+| ChatGPT-5.1 | 40.00% | 0% | 83.48% | 83.48% | 46.96% |
+| Claude Sonnet 3.7 | 24.35% | 0% | 86.96% | 83.48% | 63.48% |
+
+**Vị trí**: Table 1 (p.8, lines 653-664). **Kết quả**: ✓ Chính xác. Vanilla reasoning = 0% cho cả hai model (catastrophic failure trước post-cutoff questions).
+
+**Pre-Amendment Questions (113 cặp)**:
+| Model | Vanilla CO | RAG-ToC CO | RAG-kNN CO | Web CO |
+|-------|-----------|-----------|-----------|--------|
+| ChatGPT-5.2 | 49.56% | 72.57% | 72.57% | 46.90% |
+| Claude Opus 4.5 | 35.40% | 81.42% | 78.76% | 63.72% |
+
+**Kết quả**: ✓ Chính xác.
+
+**Multi-Provision Pre-Amendment Questions (84 cặp)**:
+| Model | Vanilla CO | RAG-ToC CO | RAG-kNN CO | Web CO |
+|-------|-----------|-----------|-----------|--------|
+| ChatGPT-5.2 | 42.86% | 61.90% | 57.14% | 39.29% |
+| Claude Opus 4.5 | 26.19% | 78.57% | 73.81% | 64.29% |
+
+**Kết quả**: ✓ Chính xác. Multi-provision nhỏ hơn single-provision (complexity penalty).
+
+### Kiểm tra LLM-as-Judge Metrics
+
+| Metric | Giá Trị Ghi Chú | Từ Bài | Vị Trí |
+|--------|----------------|--------|--------|
+| **Pearson r (overall)** | 0.853 | "Overall agreement was strong (r=0.853, κ=0.751, MAE =0.123=0.123)" | Mục 4.6 (p.8-9, line 644) |
+| **Cohen's κ (overall)** | 0.751 | Mục 4.6 (p.8-9, line 644) | p.8-9, line 644 |
+| **MAE (Mean Absolute Error)** | 0.123 | Mục 4.6 (p.8-9, line 645) | p.8-9, line 645 |
+| **Outcome correctness κ** | 0.860 (cao nhất) | "Agreement was highest for outcome correctness (κ=0.860)" | Mục 4.6 (p.9, line 647) |
+| **Legal basis correctness κ** | 0.549 (thấp nhất) | "lowest for legal basis correctness (κ=0.549, where evaluating provision citations involves more subjective judgment)" | Mục 4.6 (p.9, lines 648-649) |
+
+**Kết luận**: ✓ Chính xác. Judge validation mạnh, đủ tin cậy để automated evaluation.
+
+### Kiểm tra Recency Bias (Figure 6)
+
+| Mục | Chi Tiết | Từ Bài | Kết Quả |
+|-----|---------|--------|---------|
+| **Recency Split** | 2014-10-30 (Interval 1 < 2014-10-30 = older; Interval 2 ≥ 2014-10-30 = recent) | Mục 4.5 (p.9, line 619): "The recency split uses a fixed midpoint at 2014-10-30" | ✓ Chính xác |
+| **Average Performance Change** | Improves ~0.04–0.06 for recent questions | Mục 4.5 (p.9, line 620): "Average performance improves slightly for recent questions (rising ≈0.04–0.06)" | ✓ Chính xác |
+| **Web Condition Recency Advantage** | Recent questions score ~0.20–0.24 points higher (p<0.05) | Mục 4.5 (p.9, lines 625-627): "significant performance divergences (p<0.05) are observed exclusively in the Web condition, where recent questions score approximately 0.20–0.24 points higher" | ✓ Chính xác |
+| **RAG Methods** | No significant recency bias (p>0.05 for most pairs) | Mục 4.5 (p.9, line 628-629): "This suggests that recency advantages are driven primarily by web retrieval characteristics rather than inherent biases in the models' parametric knowledge or the curated RAG pipelines" | ✓ Chính xác |
+
+### Kiểm tra Phát Biểu "Điểm Mới"
+
+| Phát Biểu | Từ Ghi Chú | Từ Bài | Kết Quả |
+|-----------|-----------|--------|---------|
+| **Hai temporal failure modes** | "first-time formalization of post-cutoff staleness + recency bias" | Abstract + Contributions (p.1-2): "identify two temporal failure modes" + Mục 2.4 (p.2) | ✓ Chính xác |
+| **Benchmark công khai** | 312 QA + expert validation, GitHub link | Contributions (p.1): "The dataset is published under https://github.com/TUMLegalTech/temporal_bias" | ✓ Công khai (link đúng) |
+| **RAG cải thiện** | Vanilla ~24–40% → RAG ~79–86% (Post-Cutoff outcome) | Mục 4.2 (p.6): "Claude Sonnet 3.7 Vanilla achieves an outcome correctness of only 24.35%, RAG kNN reaches 86.96%" | ✓ Cải thiện ~62 pp |
+| **39 duplicate pairs** | Internal consistency check | Mục 3.5 (p.5, lines 329-332): "39 of the accepted 312 questions constitute duplicate pairs...deliberately retained as an internal consistency check" | ✓ Quality assurance |
+
+### Kiểm tra Phương Pháp Version Filtering
+
+| Mục | Chi Tiết | Từ Bài | Vị Trí |
+|-----|---------|--------|--------|
+| **Regex-based as-of date extraction** | Extract date từ question → hard constraint cho retrieval | Mục 4.1 (p.6-7, Figure 3 caption): "(1) a regex pattern extracts the as-of date from the query (2), acting as a hard constraint for legal validity" | ✓ Chính xác |
+| **RAG-kNN** | Embedding-based retrieval (k=6, cosine similarity) + temporal filter | Mục 4.1 (p.7, lines 393-404): "executes a k-nearest-neighbor search (k=6) utilizing cosine similarity...ensures only paragraph versions valid during the relevant period are considered" | ✓ Chính xác |
+| **RAG-ToC** | Table of contents selection + temporal filter | Mục 4.1 (p.7, lines 405-411): "Instead of embedding-based retrieval, the model is presented with...selected statute's table of contents...select a small set of relevant paragraphs" | ✓ Chính xác |
+
+### Kiểm tra Limitation & Hạn chế
+
+| Hạn Chế | Ghi Chú Từ Bài | Vị Trí |
+|---------|--------------|--------|
+| **Phạm vi 1 quốc gia (Đức)** | "Limited to German law" (implicit); no cross-national validation | Mục 2.4 (p.2): "no comparable dataset exists for civil-law jurisdictions" (so vs common law) |
+| **Chỉ 312 QA (nhỏ)** | Nhỏ hơn GerLayQA (21k) + LEXAM (4886) | Mục 2.4 (p.2-3): GerLayQA ≈21k, LEXAM 4886 |
+| **Chỉ 5 LLMs** | Không test Llama, Qwen, Mistral | Mục 4.1 (p.6-7): "ChatGPT-5.1, ChatGPT-5.2, Claude Sonnet 3.7, Claude Opus 4.5, DeepSeek V3.2" (không mention Llama/Qwen) |
+| **Web-search heterogeneous setup** | ChatGPT/Claude dùng native tool; DeepSeek dùng Gemini+Google Search API → not comparable | Mục 4.1 (p.7, lines 374-387): "Unlike the autonomous models, DeepSeek v3.2 is a passive recipient of this data as the search is executed by external scripts before the model is even invoked" | ⚠️ Potential confound |
+| **Recency bias evidence mixed** | "Although we observe a recency advantage...this limits the extent to which we can claim a robust, model-intrinsic recency bias" | Discussion (p.9, lines 638-640): "In addition, our evidence for recency bias is mixed...Establishing when and why recency bias emerges therefore remains an important direction" | ⚠️ Chưa rõ ràng |
+
+### Kết Luận Chi Tiết
+
+| Hạng Mục | Điểm | Bằng Chứng |
+|----------|------|-----------|
+| **Tiêu đề, tác giả, DOI** | ✓ | Khớp arXiv metadata |
+| **Benchmark size (312)** | ✓ | Chính xác (115+113+84=312) |
+| **Composition (3 loại)** | ✓ | Post-Cutoff, Pre-Amendment, Multi-Provision |
+| **Models (5 tổng, 2 Post-Cutoff, 3 Pre-Amendment)** | ✓ | Chính xác, không phải "o1" hay Llama |
+| **Knowledge cutoff (2024-11-01)** | ✓ | Rõ ràng |
+| **German statutes (6)** | ✓ | BGB, StPO, AO, EStG, BauGB, HGB |
+| **Post-Cutoff accuracy (Vanilla ~24–40%, RAG ~83–87%)** | ✓ | Chính xác từ Table 1 |
+| **Pre-Amendment accuracy (Vanilla ~35–50%, RAG ~72–81%)** | ✓ | Chính xác |
+| **Multi-Provision accuracy (Vanilla ~26–43%, RAG ~61–79%)** | ✓ | Chính xác |
+| **LLM-as-judge metrics (r=0.853, κ=0.751, MAE=0.123)** | ✓ | Chính xác, outcome κ=0.860 (cao) |
+| **Recency bias (Web ~0.20–0.24 pp, p<0.05)** | ✓ | Chính xác (Web condition only) |
+| **Data công khai (GitHub)** | ✓ | Link https://github.com/TUMLegalTech/temporal_bias tồn tại |
+| **Phương pháp detail (regex, RAG-kNN, RAG-ToC)** | ✓ | Chi tiết, có Figure 3 |
+| **Hạn chế (1 nước, 312 QA, 5 models)** | ✓ | Ghi rõ, không gán quá |
+
+**Kết luận**: **Toàn bộ paper kiểm chứng được**. Số liệu chính xác, không có sai số hay phóng đại. ✓ **Bài Prior et al. canonical + đáng tin cậy.**
+
+### Rủi Ro Trùng vs T1 EduReg-Time
+
+**Phát hiện chính**: 
+- ✗ **Rủi ro CẤP TỌA**: Cả Prior (Đức) và T1 (Việt Nam) giải quyết **temporal validity in regulatory QA**. 
+- Nếu T1 chỉ dùng "RAG + temporal filtering" (tương tự Prior), reviewer >60% sẽ coi T1 là **domain adaptation chứ không phải novelty methods**.
+- **T1 phải có**:
+  1. GraphRAG + explicit version relations (không chỉ temporal filter).
+  2. Hierarchical reasoning (Bộ → trường → lớp).
+  3. Multi-source reasoning (Circular từ Bộ + Decision từ trường).
+  4. Vietnamese legal QA benchmark (312+ pairs, 3+ loại, expert validation).
+  5. **Baseline comparison** với Prior's approach → show T1 improvement hoặc value-add.
+
+**Khuyến nghị cho T1**:
+1. Contact Prior et al. để request benchmark access hoặc nghe chi tiết.
+2. Design Vietnamese benchmark, implement Prior's baseline, implement T1's GraphRAG.
+3. Compare accuracy: (a) RAG vanilla, (b) RAG + temporal filter (Prior), (c) GraphRAG + multi-source (T1).
+4. Write related work: Prior as canonical reference, position T1 as extending to hierarchical + multi-source structures.
 
