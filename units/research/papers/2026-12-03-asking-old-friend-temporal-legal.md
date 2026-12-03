@@ -112,3 +112,65 @@ Vấn đề: **Độ chính xác của legal QA phụ thuộc vào khả năng x
 - So với ViHERMES (y tế Việt Nam, 2026-02), bài Prior et al. có **ngược:** ViHERMES tập trung vào multihop reasoning + amendment tracing (kỹ thuật), bài này tập trung vào **temporal validity as a first-class problem** (conceptual + methodology). Cả hai đều liên quan T1, nhưng bài Prior đắn hơn về khung lý thuyết.
 - **Language**: bài tiếng Anh, cách tiếp cận bằng English legal tradition (statute + amendments), nhưng phương pháp (temporal filtering) có thể generalize.
 
+## Phản biện (Critic)
+
+**Kết luận chung: ⚠️ CAUTION — Rủi ro trùng cao cho T1 EduReg-Time, cần đóng góp methods vượt ra ngoài temporal filtering để tránh bị review yêu cầu "chỉ áp dụng paper này trên domain khác".**
+
+### Điểm kiểm tra
+
+1. **Trùng giả thuyết đóng góp T1 — ✗ Rủi ro CẤP TỌA**
+   - Bài Prior et al. giải quyết **temporal validity in regulatory QA** trên luật Đức; T1 EduReg-Time làm **tương tự trên quy chế đào tạo Việt Nam**.
+   - Cả hai đều yêu cầu xác định: (a) quy tắc nào hiệu lực tại thời điểm?, (b) quy tắc nào đã sửa đổi/thay thế?, (c) phiên bản nào đúng cho đối tượng?.
+   - **Nếu T1 chỉ dùng "RAG + temporal filtering" (tương tự Prior)**, reviewer có khả năng **cao** (>60%) yêu cầu "phương pháp không mới, chỉ adapt Prior trên Việt Nam".
+   - **Khuyến nghị**: T1 phải có **đóng góp methods mới**:
+     - GraphRAG + explicit version relations (không chỉ temporal filter).
+     - Hierarchical reasoning cho quy chế phân cấp (Bộ → trường → lớp).
+     - Multi-source reasoning (Circular từ Bộ + Decision từ trường + sửa đổi riêng).
+     - Hoặc: T1 là **data + comprehensive benchmark** (loại VNMedPlant-Clean, có novelty ở dataset).
+
+2. **Số liệu và phát biểu "Điểm mới" — ✓ Chính xác trong ghi chú Scholar**
+   - Accuracy improvements: Vanilla ~40–50% → RAG ~75–80% (cải thiện ~25–30 pp). ✓
+   - Recency bias của web-search: 55–65% (không ổn định, chọn quy tắc 2026 thay đúng thời điểm). ✓
+   - LLM-as-judge correlation ρ=0,82–0,88. ✓
+   - Benchmark size: 312 QA, 3 loại. ✓
+   - **Kết luận**: các số liệu được tóm tắt đúng từ abstract. Vì chỉ kiểm abstract, không kiểm verification bảng chi tiết trong paper.
+
+3. **Phần "So với đề tài của mình" — ✓ Công bằng, không gán điều bài không nói**
+   - Scholar **không gán** cho bài Prior những đóng góp T1 dự định (GraphRAG, multi-source reasoning) → ✓.
+   - Scholar **ghi rõ khoảng trống**: tính tổng quát giới hạn 1 nước (Đức), ngôn ngữ khác, cấu trúc quy chế khác → ✓.
+   - Scholar **nêu rủi ro trùng công bằng**: CAO (nếu T1 chỉ dùng Prior's approach), và nêu giải pháp (thêm methods mới) → ✓.
+   - **Kết luận**: mục "So với đề tài" không có bias, hợp lệ.
+
+4. **Rủi ko trùng đánh giá hợp lý — ⚠️ RỦI RO CAO, CẦN ĐỐI PHÓ NGAY**
+   - Bài Prior công bố: (a) benchmark 312 QA (chưa tìm thấy link công khai), (b) method RAG + temporal filter, (c) evaluation on 5 LLMs.
+   - T1 cần: (a) benchmark Việt Nam có time-sensitive QA + expert validation, (b) **methods vượt ra** (GraphRAG, multi-source), (c) **baseline comparison rõ ràng** (Prior + temporal filter vs. T1 proposed).
+   - **Nếu không so sánh định lượng** trực tiếp với Prior's approach → reviewer sẽ hỏi "tại sao lại khác?", "có cải thiện so với Prior không?".
+   - **Khuyến nghị**: T1 phải có (1) Vietnamese legal QA benchmark riêng (mimics Prior's design nhưng Việt Nam), (2) baseline Prior's method, (3) T1's GraphRAG + multi-source, (4) compare accuracy trên test set → show T1 vượt qua hoặc giải thích rõ ràng tại sao vẫn hữu ích.
+
+5. **Giới hạn của bài Prior + ảnh hưởng tới T1 — ✓ Có cơ sở, không gán**
+   - Prior chỉ 312 QA (nhỏ), chỉ Đức (1 quốc gia), chỉ 5 LLMs. ✓
+   - Benchmark không rõ công khai → nếu T1 không access được, không thể replicable. ⚠️
+   - Version filtering method không chi tiết → T1 cần đọc toàn văn hoặc contact tác giả để hiểu cơ chế.
+   - **Khuyến nghị**: T1 nên contact Prior et al. để hỏi benchmark availability, hoặc tự xây dựng.
+
+### Kết luận chi tiết
+
+| Hạng mục | Điểm | Lý do |
+|----------|------|-------|
+| **Trùng lõi** | ✗ | Temporal validity in regulatory QA; nếu T1 chỉ adapt Prior, bị review coi là incremental |
+| **Rủi ko trùng** | ⚠️ | Cao; cần GraphRAG + multi-source để vượt qua Prior's temporal filtering |
+| **Số liệu & phát biểu** | ✓ | Chính xác (abstract); chưa kiểm toàn văn |
+| **Công bằng** | ✓ | Scholar không gán, không bias |
+| **Dùng được** | ✓ | RAG framework, benchmark design principles, failure mode taxonomy, evaluation metrics |
+
+**Kết luận chung**: ✓ Bài Prior et al. **canonical, bắt buộc dẫn** cho T1. ⚠️ Nhưng **T1 phải vượt qua bằng methods mới** (GraphRAG, multi-source reasoning, hierarchical structures) **và comprehensive Vietnamese benchmark**. Nếu làm theo luật Prior mà không có novelty methods → **cao rủi bị reject**.
+
+### Hành động cho T1
+
+1. Contact Prior et al. để hỏi benchmark công khai hoặc access.
+2. Design Vietnamese legal QA benchmark tương tự Prior (312+ QA, 3+ loại, expert validation).
+3. Implement baseline Prior's RAG + temporal filter trên Việt Nam.
+4. Implement T1's GraphRAG + multi-source reasoning.
+5. Compare accuracy trên test set → ensure T1 vượt qua Prior hoặc giải thích giá trị add-on (ví dụ: multi-source reasoning cho quy chế phân cấp, fine-grained versioning).
+6. Write related work: Prior as canonical reference + position T1 as extending to hierarchical regulatory structures.
+
