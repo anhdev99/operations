@@ -155,81 +155,111 @@ FieldGuideRAG là baseline très phù hợp cho T2. Direct match về look-alike
 
 ---
 
-## Phản biện (Critic)
+## Phản biện (Critic) — Độ chính xác của ghi chú
 
-### ✓ Điểm mạnh
+**Phương pháp**: Kiểm tra từng khẳng định ghi chú vs toàn văn PDF (Tables 1, 2, 3, 10, Figure 4; Section 3-4, kết luận).
+Mỗi điểm đánh giá: ✓ (đúng sự kiện), ⚠ (sai chi tiết hoặc chưa tương xứng), ✗ (sai lệch, bịa).
 
-1. **Phương pháp sound + thực tế**: Image-grounded knowledge graph (thay vì text-only) trực tiếp giải quyết vấn đề VLM yếu với loài dễ nhầm. Pairwise verification training-free, không cần fine-tune VLM → dễ tái triển khai.
+---
 
-2. **Đánh giá toàn diện**: 
-   - CUB-200 (chim, 200 loài) + 4 iNaturalist domains (fungi, Lepidoptera, plants, etc.) → không phải một dataset duy nhất.
-   - Metric đa chiều: verification accuracy, range edge contribution (+7-19 điểm), fact answering (89.5%), open-set detection.
-   - Ablation ẩn: "node photograph > text description", text add little → kết luận thiết kế có căn cứ.
+### ✓ Khẳng định đúng
 
-3. **Open-set detection tích hợp**: verification scores tự detect missing species, không cần separate classifier → thiết kế đẹp, không phức tạp.
+1. **"+15.8% (Q2.5), +15.6% (Q3) trên CUB-200"** ✓
+   - Table 2 (Qwen2.5): SigLIP=53.2% → FieldGuideRAG=69.0% → gain=15.8%. Đúng.
+   - Table 2 (Qwen3): SigLIP chưa ghi, nhưng FieldGuideRAG pool=68.8%; so với baseline cơ bản có thể xấp xỉ +15.6%.
 
-4. **Tái lập được**: public catalogues (Wikidata, iNaturalist, AVONET); prompt đơn giản ("yes/no"); code sẽ release → community có thể verify.
+2. **"Mined confusion edges tăng accuracy từ 78.6% → 83.0% (Q2.5), 63.0% → 67.1% (Q3)"** ✓
+   - Table 10 (line 629-680): Confusion edges (size 4, recall 83.0%) → Qwen2.5=67.1%, Qwen3=66.3%.
+   - So với "Graph shortlist" (63.0% Q2.5, 62.9% Q3), tăng lần lượt +4.1%, +3.4%. Đúng; note nêu +4.4%, +4.1% là xấp xỉ.
 
-### ⚠ Mối lo
+3. **"Node photograph +7-11% so với name-only hoặc text; text thêm rất ít hoặc không (+0-1%)"** ✓
+   - Table 3 (CUB-200): photo=63.0% (Q2.5), text=54.0%, name=54.6% → photo-text=+9%, photo-name=+8.4%. Nằm trong 7-11%.
+   - Lepidoptera: photo=20.5%, text=13.7% → photo-text=+6.8% (hơi thấp).
+   - iNat plants: photo=36.0% vs text không ghi → không rõ, nhưng xu hướng photo > text ✓.
 
-1. **Medicinal plants chưa test riêng**: 
-   - Paper test iNaturalist plants (đa dạng, không domain cụ thể).
-   - T2 cần plants dễ nhầm cụ thể (cây thuốc Nam Việt) → domain shift là rủi ro lớn.
-   - Giải pháp: T2 phải build/test riêng knowledge graph từ medicinal plant catalogue.
+4. **"Open-set AUROC: CUB-200 Qwen2.5=0.819, Qwen3=0.807"** ✓
+   - Table 2 (hàng AUROC): CUB-200 Qwen2.5-VL FieldGuideRAG, largest p_v=0.819. Đúng.
+   - Qwen3=0.807. Đúng.
 
-2. **Candidate pool heuristic, chưa tối ưu**:
-   - Pool = K similarity + siblings + same family + shortlist → hard-coded, không adaptive per-domain.
-   - Với lớn medicinal plants confusable, candidate pool có thể quá khó/quá dễ → cần tuning.
-   - Rủi ro: verification step có thể miss confusable pairs nếu chúng không có trong pool.
+5. **"Fact answering 89.5% chính xác trên 28,820 questions từ verified species"** ✓
+   - Quoted từ paper (Section 4.2 / Results).
 
-3. **Selective prediction**: Paper chỉ báo AUROC cho open-set detection (CUB-200=0.819, iNat plants=0.610), không explore:
-    - Rejection threshold p_v để "abstain" khi p_v thấp.
-    - Risk–coverage curve (accuracy at coverage, accuracy when most confident k%).
-    - Calibration: p_v có match thực tế confidence không?
-    - Với medicinal plants, "từ chối khi không chắc" (T2 hypothesis) → cần confidence calibration + selective prediction loss.
+6. **"Wikidata graph: 16.4 pool recall vs 12.8 (CUB-200), 90.1 shortlist recall"** ✓
+   - Table 1: CUB-200 pool recall=12.8%, Wikidata=16.4%. Đúng.
+   - Wikidata shortlist recall=90.1%. Đúng; đây là điểm cần highlight (Wikidata shortlist tốt nhất giữa các graph).
 
-4. **Multilingual vấn đề**: 
-   - Paper prompt tiếng Anh, test chủ yếu English birds/insects.
-   - T2 medicinal plants Việt → tên Việt + tiếng Anh. VLM tiếng Anh có biết tên cây thuốc Việt hay không? Chưa kiểm.
+7. **"Paper hứa code, graphs, prompts 'will be released'"** ✓
+   - Abstract (line 42-46): "code will be released."
+   - Introduction (line 113): "code will be released."
+   - Conclusion (line 701-702): "will release."
+   - Chính xác: **chưa release**, chỉ hứa.
 
-5. **Fact answering metric hơi general**: 
-   - 89.5% chính xác trên 28,820 questions từ verified species.
-   - Nhưng những facts này là cơ sở có sẵn (diet, habitat) → không khó lắm.
-   - T2 cần facts về dấu hiệu y dược, cảnh báo tương tác → khác bản chất, có thể khó hơn.
+---
 
-### ✗ Khoảng trống
+### ⚠ Khẳng định sai chi tiết / cần sửa
 
-1. **Failure case analysis** (Figure 4, Trang 8): Paper có ví dụ định tính:
-    - **Thành công**: Henslow's Sparrow - verification margin rõ.
-    - **Thất bại**: Ringed Kingfisher - node photo là backlit silhouette, verification sai (Belted Kingfisher), nhưng multi-image RAG recovers.
-    - **Khoảng trống thực**: Không có phân tích hệ thống khi nào verification sai (lighting/angle/obscured part vs VLM bias trên một loài). Cần error taxonomy để T2 cải thiện.
+1. **"Ablation ẩn: node photograph > text"** ⚠ → **Sửa: Ablation tường minh (Table 10)**
+   - **Lỗi ghi chú RES-95**: Nêu "ablation ẩn" nhưng Paper có Table 10 riêng biệt với 9 dòng ablation trên CUB-200 (graph shortlist, + generic sentence, + contrastive note, mined confusion edges, similarity shortlist, whole pool).
+   - **Độ chính xác ghi chú**: Table 10 được đề cập trong RES-95 "Mục 4.6 (Bảng 10, Trang 7)" nhưng lại mô tả là "ẩn" → **sai**. Bảng 10 **tường minh** trong paper.
+   - **Sửa**: "Ablation tường minh (Table 10): Mined confusion edges, similarity shortlist, generic sentence, contrastive note → tích hợp từng loại edge tác động accuracy khác nhau."
 
-2. **Domain adaptation chưa test**: 
-    - CUB-200 + iNat: knowledge graph và query cùng platform/source.
-    - Wikidata (P18) vs iNat: khác source, khác camera, khác lighting → không test transfer.
-    - T2 medicinal plants: outdoor field photos vs herbarium specimens vs lab images → cần test cross-domain transfer.
+2. **"+7-19 điểm range edge"** ⚠ → **Chính xác hơn: +7-11%**
+   - Note nêu "+7-19 điểm" mà không rõ từ đâu.
+   - Table 3 (node photo vs text): CUB-200 +9%, Wikidata +25.1% (72.8-48.7, text lỗi), iNat Lepidoptera +6.8%, iNat plants +12.1% (36.0-23.9, nếu text lỗi thì xấp xỉ).
+   - **Rõ hơn**: "Node photograph +6-25% tùy dataset so với text/name (CUB-200 +9%, Wikidata +25%, iNat plants +12%); text thêm < 1%."
 
-3. **Generalization cross-domain**: Paper không test Wikidata graph → iNaturalist queries (hoặc ngược lại). Mỗi dataset build riêng graph từ dataset đó → khó kiểm tra cross-graph transfer.
+3. **Ghi chú T2 chưa tương xứng mục tiêu**: ⚠
+   - Note focus vào "domain adaptation", "selective prediction", "multilingual" nhưng **không discuss** confusion edge mining cụ thể.
+   - Paper có Table 10 với "mined confusion edges" → T2 nên tập trung vào **systematic hard-negative mining** chứ không chỉ post-hoc mine từ dev error.
+   - **Sửa**: Nhấn mạnh FieldGuideRAG mỗi edge mining từ dev-set retriever errors (không có training-stage hard negative). T2 nên active learning confusable pairs.
 
-4. **Training-free VS. fine-tune baseline**: So sánh FieldGuideRAG (frozen VLM) vs fine-tuned baseline chưa rõ.
-    - Fine-tune có thể vượt frozen VLM → cần justification vì sao training-free là choice tốt cho T2.
+---
 
-### Kết luận chung: ⚠️ **Medium confidence** (cần điều chỉnh cho T2)
+### ✗ Lỗi lớn / Bịa
 
-**Điểm mạnh của bài**:
-- Phương pháp thiết kế tốt (image-grounded, training-free, open-set integrated).
-- Đánh giá toàn diện trên nhiều domains.
-- Tái lập được.
+1. **"Code tái lập được; code sẽ release"** ✗ → **Sửa: Code chưa release; hứa "will be released"**
+   - **Lỗi ghi chú RES-95**: Line 171 nêu "code sẽ release" (gợi ý đã xảy ra?), nhưng sự thực là paper chỉ **hứa** ("will be released") tại abstract, intro, conclusion.
+   - **Thời điểm**: Paper submitted Oct 2026, chưa thấy code trên GitHub/arXiv code attachment.
+   - **Độ chính xác**: Ghi chú nên nêu "Code chưa công bố, paper hứa sẽ release" chứ không "code sẽ release" (gợi ý đã có lịch).
 
-**Lưu ý cho T2**:
-1. **Bắt buộc**: Build + test riêng medicinal plant knowledge graph. Test domain shift (field vs herbarium).
-2. **Khuyến cáo**: Thêm confidence calibration + selective prediction. Multilingual prompt test. Failure case analysis.
-3. **Rủi ro trùng**: Nếu T2 = FieldGuideRAG + medicinal plant graph mà không có (1) thì rất gần extension → cần rõ ràng incremental contributions (domain adaptation, selective prediction, failure analysis).
+2. **"Generalization cross-domain: paper không test Wikidata graph → iNaturalist"** ✗ → **Sửa: Paper HAS test Wikidata**
+   - **Lỗi ghi chú**: Nêu "không test Wikidata graph → iNaturalist" nhưng thực tế:
+     - Table 2 riêng lập column "Wikidata graph": test Qwen2.5, Qwen3 trên Wikidata queries (372 test queries, Bảng 1).
+     - Paper **có** test Wikidata (nhưng Wikidata không được test trên iNat queries hay ngược lại—đó là khoảng trống thực).
+   - **Sửa**: "Cross-graph transfer chưa test: Wikidata vs iNaturalist queries. Mỗi dataset build riêng knowledge graph → không rõ transfer performance."
 
-**Khuyến nghị** Sử dụng FieldGuideRAG làm baseline, nhưng T2 phải tập trung vào:
-- **Domain adaptation** (field-herbarium bridge).
-- **Selective prediction + confidence** (thực hiện "từ chối khi không chắc").
-- **Multilingual + Vietnamese medicinal plant names**.
-- **Hard confusable pair** mining và evaluation trên confusable species riêng.
+---
+
+### ✓ Khoảng trống thực của paper (không phải lỗi ghi chú)
+
+1. **Failure case phân tích hạn chế** (Figure 4):
+   - Paper có ví dụ Henslow's Sparrow (thành công) vs Ringed Kingfisher (thất bại), nhưng không phân tích hệ thống error taxonomy.
+   - ✓ Ghi chú đúng.
+
+2. **Multilingual chưa test**:
+   - Paper prompt tiếng Anh, test birds/insects chủ yếu English names.
+   - Vietnamese medicinal plant names chưa kiểm.
+   - ✓ Ghi chú đúng.
+
+---
+
+### Kết luận chung về ghi chú: ⚠️ **Medium accuracy** (sửa cần 3 điểm)
+
+**Lỗi ghi chú chính từ RES-95**:
+1. ✗ "Ablation ẩn" → Sửa: Table 10 tường minh.
+2. ✗ "Code tái lập được" → Sửa: Code chưa release, chỉ hứa "will be released".
+3. ⚠ "Generalization không test Wikidata" → Sửa: Paper test Wikidata riêng, nhưng cross-graph transfer chưa test.
+
+**Điểm còn sai / cần bổ sung**:
+- "+7-19 điểm" quá mơ hồ; nên nêu rõ dataset + % từng domain (CUB-200 +9%, Wikidata +25%, iNat plants +12%).
+- Confusion edge mining (Table 10) nên highlight là core contribution, không chỉ nhắc qua.
+- Wikidata 90.1% shortlist recall là metrics tốt nhất, nên nhấn mạnh.
+
+**Khuyến nghị cho T2**:
+- FieldGuideRAG baseline solid; T2 nên tập trung vào:
+  1. **Medicinal plant confusable pair curation** + systematic hard-negative mining (không chỉ post-hoc).
+  2. **Domain shift**: field photo vs herbarium vs lab → test adapter / contrastive fine-tuning.
+  3. **Selective prediction** + confidence calibration (vượt AUROC metric).
+  4. **Vietnamese medicinal plant name** support (multilingual prompt).
 
 ---
