@@ -21,3 +21,13 @@ Dean thêm đề xuất từ các bài đã đọc: mục tiêu, dữ liệu, ba
 - Metric: Hit@1/Hit@3, MRR (so được với ShenNongDiet); **recall cảnh báo bắt buộc**, tỉ lệ khuyến nghị không phù hợp, độ chính xác từ chối (ba chỉ số tác giả đề xuất mà chưa làm); tỉ lệ truy vết bằng chứng; McNemar giữa (4) và (5), bootstrap 95% CI.
 - GPU: không bắt buộc nếu dùng LLM qua API và embedding nhỏ; nếu chạy LLM mở 7-8B hoặc embedding lớn cục bộ cần GPU khoảng 16-24 GB. Không fine-tune ở bước này.
 - Ghi chú: E1 và E2 chạy chung một KG và một bộ câu hỏi để tiết kiệm công gán nhãn.
+
+## E7 (T2) Từ chối có kiểm soát trên điểm xác minh cặp ảnh kiểu FieldGuideRAG, cây thuốc nam dễ nhầm
+
+- Nguồn: RES-93, bài FieldGuideRAG (arXiv 2610.40971, `papers/2026-12-04-fieldguidera-vlm-species.md`). Bài đã có VLM đóng băng xác minh yes/no từng cặp ảnh truy vấn – ảnh nút, cạnh nhầm lẫn khai thác từ lỗi retriever (Bảng 10) và AUROC open-set (Bảng 2: CUB 0,82, iNat 0,60–0,69). Bài không báo risk–coverage, accuracy@coverage hay calibration của p_v, không có ảnh tiêu bản/phòng thí nghiệm. Giả thuyết T2 nên dịch sang: **điểm xác minh cặp ảnh có calibration tốt hơn softmax của bộ phân loại không, và từ chối theo ngưỡng có giảm lỗi trên cặp cây thuốc dễ nhầm không**.
+- Mục tiêu: so accuracy@coverage và AURC giữa (i) bộ phân loại + softmax (E4), (ii) xác minh cặp ảnh kiểu FieldGuideRAG với ngưỡng trên max p_v, (iii) (ii) + conformal (APS) trên p_v; đo riêng trên tập cặp dễ nhầm và khi ảnh nút là ảnh phòng thí nghiệm còn truy vấn là ảnh thực địa.
+- Dữ liệu: ViMeLeaf / VNMedPlant-Clean (ảnh công bố được); mỗi loài 1 ảnh nút + 2 truy vấn test + 2 dev như thiết lập iNat của bài; tập cặp dễ nhầm do người có chuyên môn duyệt; open-set bằng cách bỏ nút của một số loài. Không dùng dữ liệu bệnh nhân.
+- Baseline: (1) SigLIP retriever; (2) zero-shot VLM chọn tên; (3) multi-image RAG K=4; (4) FieldGuideRAG pool (cài lại theo Mục 3, chưa có mã thì ghi rõ); (5) (4) + confusion edges khai thác từ tập dev; (6) bộ phân loại tốt nhất của E4.
+- Metric: top-1, accuracy@coverage 80/90%, AURC, ECE của p_v trước/sau temperature scaling, AUROC open-set; McNemar giữa (5) và bản có từ chối. Báo 3 lần bốc ảnh nút như Bảng 6 của bài.
+- GPU: có. Qwen2.5-VL-7B / Qwen3-VL-8B 16-bit cần khoảng 18–20 GB, không vừa RTX 3060 12GB (cần lượng tử 4-bit, ghi rõ nếu dùng) hoặc chạy trên Colab (chủ nhóm tự chạy). Bài báo 0,67 giây/truy vấn trên H100 (Bảng 6).
+- Ghi chú: E4 (nhánh `agent/RES-53-taxonet`, chưa merge) và E7 dùng chung dữ liệu và tập cặp dễ nhầm.
