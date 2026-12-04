@@ -57,7 +57,7 @@ Benchmarks:
   - *Lưu ý: iNat plants gain thấp nhất (6-10 điểm), không phải "greater improvement everywhere"*
 - **Range edge** (Bảng 2, FieldGuideRAG pool → pool + range edge, Qwen2.5): iNat fungi 34.5 → 41.8 (+7.3 điểm), birds 39.4 → 58.5 (+19.1), Lepidoptera 28.4 → 44.4 (+16.0), plants 38.8 → 57.5 (+18.7). Khớp abstract "the range edge adds 7 to 19 points on iNaturalist".
 - **Open-set AUROC** (Table 2, hàng cuối, largest p_v): CUB-200 Qwen2.5=0.819, Qwen3=0.807; iNat plants Qwen2.5=0.610, Qwen3=0.643.
-  - *Nhận xét: open-set trên iNat thấp hơn hẳn CUB (0,59–0,69 so với 0,76–0,82); plants không thấp nhất (Q2.5 thấp nhất là Lepidoptera 0,595, Q3 là birds 0,648). Retriever (largest similarity) chỉ 0,54–0,66.*
+  - *Nhận xét: open-set trên iNat thấp hơn hẳn CUB (0,59–0,69 so với 0,76–0,82); thấp nhất: Q2.5 là Lepidoptera 0,595 (plants 0,610), Q3 là plants 0,643. Retriever (largest similarity) chỉ 0,54–0,66.*
 - **Fact answering**: 89.5% chính xác trên 28,820 ecological questions từ verified species.
 - **Bằng chứng trên nút** (Bảng 3, xác minh 4 ứng viên graph shortlist): ảnh nút hơn tên loài từ +3.7 điểm (iNat birds, Q2.5: 27.1 → 30.8) tới +23.6 (Wikidata, Q2.5: 49.2 → 72.8); iNat plants +11.9 (Q2.5: 24.1 → 36.0), +14.4 (Q3: 24.3 → 38.7). Mô tả chữ so với tên: từ −0.6 tới +3.8 điểm (iNat fungi Q3: 22.6 → 26.4).
 
@@ -165,7 +165,7 @@ Lịch sử: RES-95 (Critic) và RES-99 (Critic) chỉ đối chiếu một ph�
 - ✓ Bảng 2: CUB-200 53,2 → 69,0 (Q2.5) / 68,8 (Q3); iNat plants 32,5 → 38,8 / 42,6; Lepidoptera 16,3 → 28,4 / 32,6; range edge +7,3 tới +19,1 (Q2.5); AUROC đúng từng ô đã trích.
 - ✓ Bảng 3: ảnh nút hơn tên +3,7 tới +23,6 điểm; mô tả chữ −0,6 tới +3,8.
 - ✓ Bảng 10: accuracy 63,0 → 67,1 (Q2.5), 62,9 → 66,3 (Q3); 78,6 / 83,0 là recall tập ứng viên.
-- ✓ Fact answering: tới 89,5% trên 28.820 câu (abstract, Bảng 8).
+- ✓ Fact answering: "up to 89.5% of 28,820 ecological questions" (abstract; chưa tách được ô tương ứng ở Bảng 8 do bố cục PDF).
 - ✓ Điểm mới: không còn chữ "đầu tiên"; bài không tự nhận là đầu tiên.
 - ⚠ So với T2: hợp lý. Rủi ro trùng **vừa–cao** nếu T2 chỉ thay đồ thị bằng cây thuốc, vì bài đã có cặp dễ nhầm (contrastive note, mined confusion edges), mô hình nền đóng băng và open-set. Khoảng trống còn: risk–coverage/calibration (bài chỉ báo AUROC), ảnh tiêu bản/phòng thí nghiệm so với ảnh thực địa, tên tiếng Việt, cây thuốc nam.
 - ⚠ Một số mục (Điểm mới 5 "không cần curate thêm", khuyến nghị fine-tune) là diễn giải của Scholar, không phải phát biểu của bài.
