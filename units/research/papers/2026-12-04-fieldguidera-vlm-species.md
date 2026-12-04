@@ -23,7 +23,9 @@
 **Thiết lập chính** (Section 4.1, Trang 5):
 - **Models**: Qwen2.5-VL-7B, Qwen3-VL-8B, tất cả frozen (16-bit floating point), greedy decoding.
 - **Retriever**: SigLIP so400m encoder (Section 3.3, Trang 3), cosine similarity trên query và node photograph.
-- **iNat plants graph size**: Bảng 1 (Trang 5) - [cần kiểm tra số node].
+- **Benchmarks**: 
+  - **iNat plants**: 401 loài, 802 truy vấn test, 802 dev, pool trung bình 20.0, pool recall 91.0, shortlist recall 62.3.
+  - **CUB-200**: Wikidata graph (không phải CUB-93 loài như ghi nhầm); AVONET facts.
 - **Metric**: Top-1 accuracy, AUROC (open-set detection), McNemar test (statistical significance).
 1. **Knowledge graph**: mỗi node (loài) chứa:
    - 1 ảnh thực tế (real photograph) của loài đó
@@ -49,21 +51,22 @@ Benchmarks:
 - **iNaturalist domains** (4 domains): fungi, Lepidoptera (bướm), plants, others
 
 **Kết quả chính** (từ Table 2, Trang 6):
-- **CUB-200**: SigLIP=53.2% → FieldGuideRAG=69.0% (Qwen2.5), 68.8% (Qwen3) → Gain: +15.8% (Q2.5), +15.6% (Q3).
-- **iNat plants**: SigLIP=32.5% → FieldGuideRAG=38.8% (Q2.5), 42.6% (Q3) → Gain: +6.3% (Q2.5), +10.1% (Q3).
-- **iNat Lepidoptera**: SigLIP=16.3% → FieldGuideRAG=28.4% (Q2.5), 32.6% (Q3) → Gain: +12.1% (Q2.5), +16.3% (Q3).
-  - *Lưu ý: iNat plants gain thấp nhất (6-10%), không phải "greater improvement everywhere"*
+- **CUB-200**: SigLIP=53.2% → FieldGuideRAG=69.0% (Qwen2.5), 68.8% (Qwen3) → Gain: +15.8 điểm (Q2.5), +15.6 điểm (Q3).
+- **iNat plants**: SigLIP=32.5% → FieldGuideRAG=38.8% (Q2.5), 42.6% (Q3) → Gain: +6.3 điểm (Q2.5), +10.1 điểm (Q3).
+- **iNat Lepidoptera**: SigLIP=16.3% → FieldGuideRAG=28.4% (Q2.5), 32.6% (Q3) → Gain: +12.1 điểm (Q2.5), +16.3 điểm (Q3).
+  - *Lưu ý: iNat plants gain thấp nhất (6-10 điểm), không phải "greater improvement everywhere"*
+- **iNat fungi mined confusion edges**: SigLIP 34.5% → FieldGuideRAG 41.8% (Q2.5) = +7.3 điểm; iNat birds 39.4% → 58.5% = +19.1 điểm (Q2.5); iNat plants 38.8% → 57.5% (Q2.5) = +18.7 điểm.
 - **Open-set AUROC** (Table 2, hàng cuối, largest p_v): CUB-200 Qwen2.5=0.819, Qwen3=0.807; iNat plants Qwen2.5=0.610, Qwen3=0.643.
   - *Nhận xét: iNat plants AUROC thấp nhất so với domains khác (CUB-200, Lepidoptera)*
 - **Fact answering**: 89.5% chính xác trên 28,820 ecological questions từ verified species.
-- **Comparison** (Table 3, Trang 6): Node photograph +7-11% so với name-only hoặc text; text thêm rất ít hoặc không (+0-1%)
+- **Comparison** (Table 3, Trang 6): Node photograph +6–25 điểm so với name-only hoặc text (CUB-200 +9, Wikidata +25, iNat plants +12); text thêm < 1 điểm
 
 ## Hạn chế
 - **Phạm vi test**: chỉ CUB-200 (chim) + iNaturalist (fungi, Lepidoptera, plants chung). Không test trên medicinal plants riêng biệt.
 - **Cặp dễ nhầm**: Bài **có** focus trên confusable pairs:
-  - Section 3.4 (Trang 3): Sibling edges mang contrastive note để tên các look-alike attributes.
-  - Mục 4.6 (Bảng 10, Trang 7): "Confusion edges mined from retriever errors on the development split" tăng accuracy từ 78.6% → 83.0% (Q2.5), 63.0% → 67.1% (Q3).
-  - Vậy khoảng trống thực: chưa có systematic hard negative mining trong training (vì training-free), chỉ mine từ dev error.
+   - Section 3.4 (Trang 3): Sibling edges mang contrastive note để tên các look-alike attributes.
+   - Mục 4.6 (Bảng 10, Trang 7): "Confusion edges mined from retriever errors on the development split" trên CUB-200. Accuracy của "Graph shortlist": 63.0 (Q2.5), 62.9 (Q3); "Mined confusion edges": 67.1 (Q2.5), 66.3 (Q3) = +4.1 / +3.4 điểm. Lưu ý: 78.6 và 83.0 ở Bảng 10 là **recall của candidate pool**, không phải accuracy.
+   - Vậy khoảng trống thực: chưa có systematic hard negative mining trong training (vì training-free), chỉ mine từ dev error.
 - **Candidate pool heuristic**: pool size phụ thuộc ngưỡng similarity + hard-coded sibling/family selection → không adaptive per-domain.
 
 - **Training-free VS. fine-tune**: so sánh với fine-tuned baseline chưa rõ.
@@ -143,15 +146,13 @@ Benchmarks:
   - → T2 thêm: selective prediction metrics (accuracy at coverage, rejection quality).
 
 ## Chưa kiểm chứng
-- Section "Results" (numbers, ablation study) chưa đọc toàn, chỉ từ abstract.
-- Generalization cross-domain: paper chưa test Wikidata graph → iNaturalist test.
-- Training detail: VLM gì (Qwen3-VL? size?), temperature sampling, decoding strategy.
-- Failure case analysis: khi nào verification sai.
+- **Code chưa công bố**: Paper hứa "will be released" tại abstract, introduction, conclusion; chưa thấy code trên GitHub hoặc arXiv code attachment (tính tới Oct 2026).
+- **Phụ lục không đọc**: Bảng S* (supplementary tables) và hình S* chưa kiểm tra chi tiết.
 
 ---
 
 **Kết luận**:
-FieldGuideRAG là baseline très phù hợp cho T2. Direct match về look-alike species + foundation model + open-set. Khác biệt T2 nên là domain adaptation + selective prediction + confusable pair focus → không bị coi là trùng mà là incremental contribution trên solid foundation.
+FieldGuideRAG là baseline rất phù hợp cho T2. Direct match về look-alike species + foundation model + open-set. Khác biệt T2 nên là domain adaptation + selective prediction + confusable pair focus → không bị coi là trùng mà là incremental contribution trên solid foundation.
 
 ---
 
