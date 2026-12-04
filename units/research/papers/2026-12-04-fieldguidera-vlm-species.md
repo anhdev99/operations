@@ -129,3 +129,82 @@ Số liệu chi tiết: abstract, page 1-2 (kết quả định tính chủ yế
 
 **Kết luận**:
 FieldGuideRAG là baseline très phù hợp cho T2. Direct match về look-alike species + foundation model + open-set. Khác biệt T2 nên là domain adaptation + selective prediction + confusable pair focus → không bị coi là trùng mà là incremental contribution trên solid foundation.
+
+---
+
+## Phản biện (Critic)
+
+### ✓ Điểm mạnh
+
+1. **Phương pháp sound + thực tế**: Image-grounded knowledge graph (thay vì text-only) trực tiếp giải quyết vấn đề VLM yếu với loài dễ nhầm. Pairwise verification training-free, không cần fine-tune VLM → dễ tái triển khai.
+
+2. **Đánh giá toàn diện**: 
+   - CUB-200 (chim, 200 loài) + 4 iNaturalist domains (fungi, Lepidoptera, plants, etc.) → không phải một dataset duy nhất.
+   - Metric đa chiều: verification accuracy, range edge contribution (+7-19 điểm), fact answering (89.5%), open-set detection.
+   - Ablation ẩn: "node photograph > text description", text add little → kết luận thiết kế có căn cứ.
+
+3. **Open-set detection tích hợp**: verification scores tự detect missing species, không cần separate classifier → thiết kế đẹp, không phức tạp.
+
+4. **Tái lập được**: public catalogues (Wikidata, iNaturalist, AVONET); prompt đơn giản ("yes/no"); code sẽ release → community có thể verify.
+
+### ⚠ Mối lo
+
+1. **Medicinal plants chưa test riêng**: 
+   - Paper test iNaturalist plants (đa dạng, không domain cụ thể).
+   - T2 cần plants dễ nhầm cụ thể (cây thuốc Nam Việt) → domain shift là rủi ro lớn.
+   - Giải pháp: T2 phải build/test riêng knowledge graph từ medicinal plant catalogue.
+
+2. **Candidate pool heuristic, chưa tối ưu**:
+   - Pool = K similarity + siblings + same family + shortlist → hard-coded, không adaptive per-domain.
+   - Với lớn medicinal plants confusable, candidate pool có thể quá khó/quá dễ → cần tuning.
+   - Rủi ro: verification step có thể miss confusable pairs nếu chúng không có trong pool.
+
+3. **Confidence / selective prediction chưa khai thác đủ**:
+   - Paper detect open-set bằng verification score, nhưng không explore rejection threshold p_v để "abstain" khi p_v thấp.
+   - Với medicinal plants, "từ chối khi không chắc" (T2 hypothesis) → cần confidence calibration, có thể entropy/max-prob không đủ.
+
+4. **Multilingual vấn đề**: 
+   - Paper prompt tiếng Anh, test chủ yếu English birds/insects.
+   - T2 medicinal plants Việt → tên Việt + tiếng Anh. VLM tiếng Anh có biết tên cây thuốc Việt hay không? Chưa kiểm.
+
+5. **Fact answering metric hơi general**: 
+   - 89.5% chính xác trên 28,820 questions từ verified species.
+   - Nhưng những facts này là cơ sở có sẵn (diet, habitat) → không khó lắm.
+   - T2 cần facts về dấu hiệu y dược, cảnh báo tương tác → khác bản chất, có thể khó hơn.
+
+### ✗ Khoảng trống
+
+1. **Failure case analysis**: Paper chưa phân tích khi nào verification sai. Với medicinal plants confusable, cần biết:
+   - Verification sai khi query và reference ảnh đều unclear (lighting, angle, plant part)?
+   - Hay VLM bias trên một loài?
+   - Cần error taxonomy để T2 cải thiện.
+
+2. **Domain adaptation chưa test**: 
+   - Knowledge graph và query cùng source (Wikidata/iNaturalist).
+   - Nếu query từ field photo (tự chụp) nhưng graph từ herbarium (cơ sở) → domain shift.
+   - T2 medicinal plants có outdoor + lab images → cần test cross-domain transfer.
+
+3. **Generalization cross-domain**: Paper không test Wikidata graph → iNaturalist test (hoặc ngược lại) → trùng domain / khác source.
+
+4. **Training-free VS. fine-tune baseline mặt**: So sánh FieldGuideRAG (frozen VLM) vs fine-tuned baseline?
+   - Fine-tune có thể vượt frozen VLM → cần justification vì sao training-free là choice tốt cho T2.
+
+### Kết luận chung: ⚠️ **Medium confidence** (cần điều chỉnh cho T2)
+
+**Điểm mạnh của bài**:
+- Phương pháp thiết kế tốt (image-grounded, training-free, open-set integrated).
+- Đánh giá toàn diện trên nhiều domains.
+- Tái lập được.
+
+**Lưu ý cho T2**:
+1. **Bắt buộc**: Build + test riêng medicinal plant knowledge graph. Test domain shift (field vs herbarium).
+2. **Khuyến cáo**: Thêm confidence calibration + selective prediction. Multilingual prompt test. Failure case analysis.
+3. **Rủi ro trùng**: Nếu T2 = FieldGuideRAG + medicinal plant graph mà không có (1) thì rất gần extension → cần rõ ràng incremental contributions (domain adaptation, selective prediction, failure analysis).
+
+**Khuyến nghị** Sử dụng FieldGuideRAG làm baseline, nhưng T2 phải tập trung vào:
+- **Domain adaptation** (field-herbarium bridge).
+- **Selective prediction + confidence** (thực hiện "từ chối khi không chắc").
+- **Multilingual + Vietnamese medicinal plant names**.
+- **Hard confusable pair** mining và evaluation trên confusable species riêng.
+
+---
